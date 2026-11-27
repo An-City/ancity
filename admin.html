@@ -3,166 +3,87 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AnCity — Админ-панель</title>
+<title>AnCity — Панель управления</title>
 <style>
+  /* ... Оставляем прежние стили для админки ... */
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-  body { background: #0a1628; color: #e6f0ff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 1rem; }
-  
-  /* Экран входа */
-  #loginScreen { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(180, 220, 255, 0.2); padding: 2rem; border-radius: 16px; width: 100%; max-width: 400px; text-align: center; }
-  #loginScreen h2 { color: #8ec5ff; margin-bottom: 1rem; }
-  #loginScreen input { width: 100%; padding: 0.8rem; margin-bottom: 1rem; background: rgba(0,0,0,0.3); border: 1px solid #3a6ea5; border-radius: 8px; color: #fff; font-size: 1rem; }
-  #loginScreen button { width: 100%; padding: 0.8rem; background: #3a6ea5; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; }
-  #loginScreen button:hover { background: #4a7eb5; }
-  #errorMsg { color: #ff6b6b; font-size: 0.9rem; margin-top: 1rem; display: none; }
-
-  /* Админка */
+  body { background: #0a1628; color: #e6f0ff; min-height: 100vh; display: flex; justify-content: center; padding: 2rem 1rem; }
   #adminPanel { display: none; width: 100%; max-width: 900px; }
   .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
   .header h1 { color: #ff8a8a; }
   .btn-logout { background: transparent; border: 1px solid #ff4757; color: #ff4757; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; }
-  .btn-logout:hover { background: rgba(255, 71, 87, 0.1); }
-  
   .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
   .tabs button { background: rgba(255, 255, 255, 0.1); border: none; color: #fff; padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
   .tabs button.active { background: #3a6ea5; }
-  
   .tab-content { display: none; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(180, 220, 255, 0.1); padding: 1.5rem; border-radius: 16px; }
   .tab-content.active { display: block; }
-  
   .form-group { margin-bottom: 1rem; }
   label { display: block; margin-bottom: 0.4rem; color: #b8cfe8; font-size: 0.9rem; }
   input, textarea, select { width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.2); border: 1px solid #2a4d7a; border-radius: 8px; color: #fff; font-size: 0.95rem; outline: none; }
-  input:focus, textarea:focus { border-color: #8ec5ff; }
   textarea { resize: vertical; min-height: 100px; }
   .btn-submit { background: #3a6ea5; color: #fff; border: none; padding: 0.8rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: bold; }
-  .btn-submit:hover { background: #4a7eb5; }
-
   .app-card { background: rgba(0,0,0,0.2); border-left: 3px solid #3a6ea5; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
   .app-card p { margin-bottom: 0.3rem; font-size: 0.9rem; }
   .app-card .vk { color: #8ec5ff; font-weight: bold; }
   .app-card .date { color: #6a8ab0; font-size: 0.8rem; }
   .empty-msg { color: #6a8ab0; font-style: italic; }
-  
-  .btn-clear { background: #ff4757; color: #fff; border: none; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; margin-top: 1rem; }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-<!-- ЭКРАН ВХОДА -->
-<div id="loginScreen">
-  <h2>🔒 Вход в админ-панель</h2>
-  <input type="password" id="passwordInput" placeholder="Введите пароль">
-  <button onclick="login()">Войти</button>
-  <div id="errorMsg">Неверный пароль!</div>
-</div>
-
-<!-- ПАНЕЛЬ АДМИНА -->
+<!-- Если пользователь не авторизован, этот блок не покажется -->
 <div id="adminPanel">
   <div class="header">
     <h1>⚙️ Управление AnCity</h1>
-    <button class="btn-logout" onclick="logout()">Выйти</button>
+    <button class="btn-logout" onclick="logout()">Выйти на главную</button>
   </div>
-
   <div class="tabs">
     <button class="active" onclick="switchTab('apps', this)">📋 Заявки</button>
     <button onclick="switchTab('news', this)">📰 Новости</button>
     <button onclick="switchTab('events', this)">🎉 Ивенты</button>
   </div>
-
-  <!-- ВКЛАДКА: ЗАЯВКИ -->
   <div class="tab-content active" id="tab-apps">
     <h3>Заявки в город</h3>
-    <div id="cityAppsList"></div>
+    <div id="cityAppsList"><p class="empty-msg">Загрузка...</p></div>
     <h3 style="margin-top:1.5rem;">Заявки на профессии</h3>
-    <div id="jobAppsList"></div>
-    <button class="btn-clear" onclick="clearApps()">🗑 Очистить все заявки</button>
+    <div id="jobAppsList"><p class="empty-msg">Загрузка...</p></div>
   </div>
-
-  <!-- ВКЛАДКА: НОВОСТИ -->
   <div class="tab-content" id="tab-news">
     <h3>Добавить новость</h3>
     <div class="form-group"><label>Заголовок</label><input type="text" id="newsTitle"></div>
     <div class="form-group"><label>Текст</label><textarea id="newsText"></textarea></div>
     <button class="btn-submit" onclick="publish('news')">Опубликовать</button>
-    <hr style="border-color: rgba(255,255,255,0.1); margin: 2rem 0;">
-    <h3>Существующие новости</h3>
-    <div id="newsAdminList"></div>
   </div>
-
-  <!-- ВКЛАДКА: ИВЕНТЫ -->
   <div class="tab-content" id="tab-events">
     <h3>Добавить ивент</h3>
     <div class="form-group"><label>Название</label><input type="text" id="eventTitle"></div>
     <div class="form-group"><label>Описание</label><textarea id="eventText"></textarea></div>
     <button class="btn-submit" onclick="publish('event')">Опубликовать</button>
-    <hr style="border-color: rgba(255,255,255,0.1); margin: 2rem 0;">
-    <h3>Существующие ивенты</h3>
-    <div id="eventsAdminList"></div>
   </div>
 </div>
 
 <script>
-  // Хэш пароля (пароль в коде не виден). Текущий пароль: admin123
-  // Если захочешь поменять пароль, попроси меня сгенерировать новый хэш.
-  const PASSWORD_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9"; 
-  
-  let loginAttempts = 0;
-  let lockoutUntil = 0;
+  // ==========================================
+  // ВСТАВЬ СВОИ ДАННЫЕ ИЗ SUPABASE СЮДА:
+  // ==========================================
+  const SUPABASE_URL = "https://lvcokoxiywgipoooskst.supabase.co/rest/v1/"; 
+  const SUPABASE_KEY = "sb_publishable_02ZSNVt3XbGWUjCazZXwvA_p0n5kJ9E";
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  // Функция хэширования SHA-256
-  async function sha256(message) {
-    const msgBuffer = new TextEncoder().encode(message);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  // Вход
-  async function login() {
-    const now = Date.now();
-    if (now < lockoutUntil) {
-      const sec = Math.ceil((lockoutUntil - now) / 1000);
-      document.getElementById('errorMsg').textContent = `Слишком много попыток. Подождите ${sec} сек.`;
-      document.getElementById('errorMsg').style.display = 'block';
-      return;
-    }
-
-    const pass = document.getElementById('passwordInput').value;
-    const hash = await sha256(pass);
-
-    if (hash === PASSWORD_HASH) {
-      sessionStorage.setItem('ancity_admin', 'true'); // Сохраняем сессию до закрытия вкладки
-      showAdmin();
-    } else {
-      loginAttempts++;
-      document.getElementById('errorMsg').style.display = 'block';
-      if (loginAttempts >= 3) {
-        lockoutUntil = Date.now() + 5 * 60 * 1000; // Блокировка на 5 минут
-        document.getElementById('errorMsg').textContent = '3 неверные попытки. Вход заблокирован на 5 минут.';
-        loginAttempts = 0;
-      }
-    }
-  }
-
-  // Проверка сессии при загрузке
-  if (sessionStorage.getItem('ancity_admin') === 'true') {
-    showAdmin();
-  }
-
-  function showAdmin() {
-    document.getElementById('loginScreen').style.display = 'none';
+  // Проверка: если не залогинен — на главную
+  if (localStorage.getItem('ancity_admin_session') !== 'true') {
+    window.location.href = 'index.html';
+  } else {
     document.getElementById('adminPanel').style.display = 'block';
     loadApps();
-    loadPosts();
   }
 
   function logout() {
-    sessionStorage.removeItem('ancity_admin');
-    location.reload();
+    localStorage.removeItem('ancity_admin_session');
+    window.location.href = 'index.html';
   }
 
-  // Вкладки
   function switchTab(id, btn) {
     document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -170,94 +91,46 @@
     document.getElementById('tab-' + id).classList.add('active');
   }
 
-  // ===== ДАННЫЕ =====
-  const db = {
-    get: (key) => JSON.parse(localStorage.getItem('ancity_' + key)) || [],
-    set: (key, val) => localStorage.setItem('ancity_' + key, JSON.stringify(val))
-  };
+  async function loadApps() {
+    const { data: cityApps } = await supabase.from('applications').select('*').eq('type', 'city').order('created_at', { ascending: false });
+    const { data: jobApps } = await supabase.from('applications').select('*').eq('type', 'job').order('created_at', { ascending: false });
 
-  // Загрузка заявок
-  function loadApps() {
-    const cityApps = db.get('city_apps');
-    const jobApps = db.get('job_apps');
-    
-    document.getElementById('cityAppsList').innerHTML = cityApps.length ? cityApps.map(a => `
+    document.getElementById('cityAppsList').innerHTML = cityApps && cityApps.length ? cityApps.map(a => `
       <div class="app-card">
         <p><strong>Ник:</strong> ${a.nick}</p>
         <p><strong>VK:</strong> <span class="vk">${a.vk}</span></p>
         <p><strong>О себе:</strong> ${a.about || '-'}</p>
-        <p class="date">${a.date}</p>
+        <p class="date">${new Date(a.created_at).toLocaleString()}</p>
       </div>
     `).join('') : '<p class="empty-msg">Заявок нет.</p>';
 
-    document.getElementById('jobAppsList').innerHTML = jobApps.length ? jobApps.map(a => `
+    document.getElementById('jobAppsList').innerHTML = jobApps && jobApps.length ? jobApps.map(a => `
       <div class="app-card">
         <p><strong>Ник:</strong> ${a.nick}</p>
         <p><strong>VK:</strong> <span class="vk">${a.vk}</span></p>
         <p><strong>Профессия:</strong> ${a.prof}</p>
         <p><strong>Почему вы:</strong> ${a.about || '-'}</p>
-        <p class="date">${a.date}</p>
+        <p class="date">${new Date(a.created_at).toLocaleString()}</p>
       </div>
     `).join('') : '<p class="empty-msg">Заявок нет.</p>';
   }
 
-  function clearApps() {
-    if(confirm('Удалить все заявки?')) {
-      db.set('city_apps', []);
-      db.set('job_apps', []);
-      loadApps();
-    }
-  }
-
-  // Публикация
-  function publish(type) {
+  async function publish(type) {
     let title, text;
     if (type === 'news') {
       title = document.getElementById('newsTitle').value;
       text = document.getElementById('newsText').value;
       if (!title || !text) return alert('Заполните все поля!');
-      const posts = db.get('news'); posts.unshift({title, text, date: new Date().toLocaleDateString()}); db.set('news', posts);
+      await supabase.from('posts').insert([{ type: 'news', title, text }]);
       document.getElementById('newsTitle').value = ''; document.getElementById('newsText').value = '';
     } else {
       title = document.getElementById('eventTitle').value;
       text = document.getElementById('eventText').value;
       if (!title || !text) return alert('Заполните все поля!');
-      const posts = db.get('events'); posts.unshift({title, text, date: new Date().toLocaleDateString()}); db.set('events', posts);
+      await supabase.from('posts').insert([{ type: 'event', title, text }]);
       document.getElementById('eventTitle').value = ''; document.getElementById('eventText').value = '';
     }
     alert('Опубликовано!');
-    loadPosts();
-  }
-
-  // Загрузка постов в админку
-  function loadPosts() {
-    const news = db.get('news');
-    const events = db.get('events');
-
-    document.getElementById('newsAdminList').innerHTML = news.length ? news.map(n => `
-      <div class="app-card">
-        <p><strong>${n.title}</strong> <span class="date">(${n.date})</span></p>
-        <p>${n.text}</p>
-        <button style="background:#ff4757; color:#fff; border:none; padding:0.3rem 0.6rem; border-radius:4px; cursor:pointer; margin-top:0.5rem; font-size:0.8rem;" onclick="deletePost('news', ${news.indexOf(n)})">Удалить</button>
-      </div>
-    `).join('') : '<p class="empty-msg">Новостей нет.</p>';
-
-    document.getElementById('eventsAdminList').innerHTML = events.length ? events.map(e => `
-      <div class="app-card">
-        <p><strong>${e.title}</strong> <span class="date">(${e.date})</span></p>
-        <p>${e.text}</p>
-        <button style="background:#ff4757; color:#fff; border:none; padding:0.3rem 0.6rem; border-radius:4px; cursor:pointer; margin-top:0.5rem; font-size:0.8rem;" onclick="deletePost('event', ${events.indexOf(e)})">Удалить</button>
-      </div>
-    `).join('') : '<p class="empty-msg">Ивентов нет.</p>';
-  }
-
-  function deletePost(type, index) {
-    if (!confirm('Удалить этот пост?')) return;
-    const key = type === 'news' ? 'news' : 'events';
-    const posts = db.get(key);
-    posts.splice(index, 1);
-    db.set(key, posts);
-    loadPosts();
   }
 </script>
 </body>
