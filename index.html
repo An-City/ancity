@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnCity — Зимний город</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #0a1628 0%, #0f2137 40%, #132a44 100%);
+      color: #e6f0ff;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ===== СНЕГ ===== */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: #e0f0ff;
+      user-select: none;
+      pointer-events: none;
+      animation: fall linear infinite;
+      will-change: transform, opacity;
+    }
+
+    .snowflake.dot {
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 6px rgba(200, 230, 255, 0.8);
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.9; }
+      90% { opacity: 0.9; }
+      100% { transform: translateY(105vh) translateX(30px) rotate(360deg); opacity: 0; }
+    }
+
+    @keyframes sway {
+      0%, 100% { margin-left: 0; }
+      50% { margin-left: 40px; }
+    }
+
+    /* ===== ШАПКА ===== */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 2rem 1rem;
+      text-align: center;
+      background: rgba(10, 22, 40, 0.7);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(180, 220, 255, 0.15);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .logo {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #8ec5ff, #e0f0ff, #6a9bd4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 20px rgba(140, 200, 255, 0.4));
+    }
+
+    .subtitle {
+      margin-top: 0.5rem;
+      font-size: 1rem;
+      color: #9bb8d9;
+      letter-spacing: 2px;
+    }
+
+    /* ===== НАВИГАЦИЯ ===== */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1rem;
+      background: rgba(10, 22, 40, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(180, 220, 255, 0.1);
+      flex-wrap: wrap;
+    }
+
+    nav button {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(180, 220, 255, 0.2);
+      color: #cfe2ff;
+      padding: 0.6rem 1.5rem;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      letter-spacing: 0.5px;
+    }
+
+    nav button:hover {
+      background: rgba(140, 200, 255, 0.15);
+      border-color: rgba(180, 220, 255, 0.5);
+      box-shadow: 0 0 20px rgba(140, 200, 255, 0.2);
+    }
+
+    nav button.active {
+      background: linear-gradient(135deg, #3a6ea5, #2a4d7a);
+      border-color: #8ec5ff;
+      color: #fff;
+      box-shadow: 0 0 25px rgba(140, 200, 255, 0.3);
+    }
+
+    /* ===== КОНТЕНТ ===== */
+    main {
+      position: relative;
+      z-index: 5;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    .section { display: none; animation: fadeIn 0.5s ease; }
+    .section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      color: #e0f0ff;
+      border-left: 4px solid #6a9bd4;
+      padding-left: 1rem;
+      text-shadow: 0 0 20px rgba(140, 200, 255, 0.3);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(180, 220, 255, 0.12);
+      border-radius: 16px;
+      padding: 1.8rem;
+      margin-bottom: 1.5rem;
+      backdrop-filter: blur(8px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3), 0 0 30px rgba(140, 200, 255, 0.08);
+    }
+
+    .card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+      color: #8ec5ff;
+    }
+
+    .card p, .card li {
+      color: #b8cfe8;
+      line-height: 1.7;
+      margin-bottom: 0.5rem;
+    }
+
+    .card ul { list-style: none; padding-left: 0; }
+    .card ul li::before { content: "❄ "; color: #6a9bd4; margin-right: 0.3rem; }
+
+    .placeholder {
+      color: #6a8ab0;
+      font-style: italic;
+      font-size: 0.95rem;
+      padding: 0.5rem 0;
+    }
+
+    /* ===== КОМАНДА ===== */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .team-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(180, 220, 255, 0.12);
+      border-radius: 14px;
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .team-card:hover {
+      border-color: rgba(140, 200, 255, 0.4);
+      box-shadow: 0 0 25px rgba(140, 200, 255, 0.1);
+    }
+
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      background: linear-gradient(135deg, #1e3a5f, #2a4d7a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      border: 2px solid rgba(140, 200, 255, 0.3);
+    }
+
+    .team-card .role { color: #8ec5ff; font-size: 0.85rem; margin-top: 0.3rem; }
+
+    /* ===== НОВОСТИ ===== */
+    .news-item {
+      display: flex;
+      gap: 1.2rem;
+      padding: 1.2rem 0;
+      border-bottom: 1px solid rgba(180, 220, 255, 0.08);
+    }
+
+    .news-item:last-child { border-bottom: none; }
+
+    .news-date {
+      min-width: 90px;
+      color: #6a9bd4;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .news-badge {
+      display: inline-block;
+      padding: 0.15rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.4rem;
+    }
+
+    .badge-news { background: rgba(100, 180, 255, 0.2); color: #8ec5ff; }
+    .badge-event { background: rgba(255, 180, 100, 0.2); color: #ffc888; }
+
+    /* ===== ФОРМЫ ===== */
+    .form-group { margin-bottom: 1.2rem; }
+
+    label {
+      display: block;
+      margin-bottom: 0.4rem;
+      color: #b8cfe8;
+      font-size: 0.9rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(180, 220, 255, 0.2);
+      border-radius: 10px;
+      color: #e6f0ff;
+      font-size: 0.95rem;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #6a9bd4;
+      box-shadow: 0 0 15px rgba(140, 200, 255, 0.15);
+    }
+
+    textarea { resize: vertical; min-height: 100px; }
+    select option { background: #132a44; color: #e6f0ff; }
+
+    .btn {
+      background: linear-gradient(135deg, #3a6ea5, #2a4d7a);
+      color: #fff;
+      border: 1px solid rgba(140, 200, 255, 0.4);
+      padding: 0.8rem 2rem;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+      margin-top: 0.5rem;
+    }
+
+    .btn:hover {
+      background: linear-gradient(135deg, #4a7eb5, #3a5d8a);
+      box-shadow: 0 0 25px rgba(140, 200, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .form-note { margin-top: 1rem; font-size: 0.85rem; color: #6a8ab0; }
+
+    /* ===== ФУТЕР ===== */
+    footer {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      padding: 2rem 1rem;
+      color: #5a7a9a;
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(180, 220, 255, 0.08);
+      background: rgba(10, 22, 40, 0.5);
+    }
+
+    /* ===== АДАПТИВ ===== */
+    @media (max-width: 600px) {
+      .logo { font-size: 2rem; }
+      nav { gap: 0.3rem; padding: 0.7rem; }
+      nav button { padding: 0.5rem 1rem; font-size: 0.85rem; }
+      h2 { font-size: 1.5rem; }
+      .card { padding: 1.2rem; }
+      .news-item { flex-direction: column; gap: 0.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Контейнер для снега -->
+  <div class="snow-container" id="snowContainer"></div>
+
+  <!-- Шапка -->
+  <header>
+    <div class="logo">AnCity</div>
+    <div class="subtitle">❄ Зимний город ❄</div>
+  </header>
+
+  <!-- Навигация -->
+  <nav>
+    <button class="active" onclick="showSection('info', this)">Информация</button>
+    <button onclick="showSection('news', this)">Новости</button>
+    <button onclick="showSection('apply', this)">Подача заявок</button>
+  </nav>
+
+  <main>
+
+    <!-- ===== ИНФОРМАЦИЯ ===== -->
+    <section id="info" class="section active">
+      <h2>Информация о городе</h2>
+
+      <div class="card">
+        <h3>📖 История</h3>
+        <p class="placeholder">Здесь будет история города AnCity...</p>
+      </div>
+
+      <div class="card">
+        <h3>👥 Команда города</h3>
+        <div class="team-grid">
+          <div class="team-card">
+            <div class="avatar">❄</div>
+            <div class="placeholder">Имя</div>
+            <div class="role placeholder">Должность</div>
+          </div>
+          <div class="team-card">
+            <div class="avatar">❄</div>
+            <div class="placeholder">Имя</div>
+            <div class="role placeholder">Должность</div>
+          </div>
+          <div class="team-card">
+            <div class="avatar">❄</div>
+            <div class="placeholder">Имя</div>
+            <div class="role placeholder">Должность</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📜 Правила в городе</h3>
+        <ul>
+          <li class="placeholder">Правило 1 — (текст будет позже)</li>
+          <li class="placeholder">Правило 2 — (текст будет позже)</li>
+          <li class="placeholder">Правило 3 — (текст будет позже)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== НОВОСТИ ===== -->
+    <section id="news" class="section">
+      <h2>Новости и ивенты</h2>
+
+      <div class="card">
+        <h3>📰 Новости</h3>
+        <div class="news-item">
+          <div class="news-date placeholder">--.--.----</div>
+          <div>
+            <span class="news-badge badge-news">Новость</span>
+            <p class="placeholder">Текст новости будет здесь...</p>
+          </div>
+        </div>
+        <div class="news-item">
+          <div class="news-date placeholder">--.--.----</div>
+          <div>
+            <span class="news-badge badge-news">Новость</span>
+            <p class="placeholder">Текст новости будет здесь...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🎉 Ивенты</h3>
+        <div class="news-item">
+          <div class="news-date placeholder">--.--.----</div>
+          <div>
+            <span class="news-badge badge-event">Ивент</span>
+            <p class="placeholder">Описание ивента будет здесь...</p>
+          </div>
+        </div>
+        <div class="news-item">
+          <div class="news-date placeholder">--.--.----</div>
+          <div>
+            <span class="news-badge badge-event">Ивент</span>
+            <p class="placeholder">Описание ивента будет здесь...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ЗАЯВКИ ===== -->
+    <section id="apply" class="section">
+      <h2>Подача заявок</h2>
+
+      <div class="card">
+        <h3>🏙 Заявка в город</h3>
+        <form onsubmit="event.preventDefault(); alert('Заявка отправлена! (демо)');">
+          <div class="form-group">
+            <label for="city-nick">Никнейм</label>
+            <input type="text" id="city-nick" placeholder="Введите ваш никнейм" required>
+          </div>
+          <div class="form-group">
+            <label for="city-discord">Discord</label>
+            <input type="text" id="city-discord" placeholder="username#0000" required>
+          </div>
+          <div class="form-group">
+            <label for="city-about">О себе</label>
+            <textarea id="city-about" placeholder="Расскажите о себе..."></textarea>
+          </div>
+          <button type="submit" class="btn">Отправить заявку</button>
+          <p class="form-note">❄ Заявки рассматриваются в течение 24 часов</p>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>💼 Заявка на профессию</h3>
+        <form onsubmit="event.preventDefault(); alert('Заявка на профессию отправлена! (демо)');">
+          <div class="form-group">
+            <label for="job-nick">Никнейм</label>
+            <input type="text" id="job-nick" placeholder="Введите ваш никнейм" required>
+          </div>
+          <div class="form-group">
+            <label for="job-discord">Discord</label>
+            <input type="text" id="job-discord" placeholder="username#0000" required>
+          </div>
+          <div class="form-group">
+            <label for="job-select">Профессия</label>
+            <select id="job-select" required>
+              <option value="">— Выберите профессию —</option>
+              <option value="police">Полиция</option>
+              <option value="medic">Медик</option>
+              <option value="builder">Строитель</option>
+              <option value="farmer">Фермер</option>
+              <option value="other">Другое</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="job-about">Почему вы?</label>
+            <textarea id="job-about" placeholder="Опишите ваш опыт и мотивацию..."></textarea>
+          </div>
+          <button type="submit" class="btn">Отправить заявку</button>
+          <p class="form-note">❄ Заявки на профессии рассматриваются лидером фракции</p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    © AnCity — Зимний город ❄ Все права защищены
+  </footer>
+
+  <script>
+    // Переключение секций
+    function showSection(id, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // Генерация снега
+    (function createSnow() {
+      const container = document.getElementById('snowContainer');
+      const isMobile = window.innerWidth < 600;
+      const count = isMobile ? 25 : 70;
+
+      for (let i = 0; i < count; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+
+        // 50% — символы, 50% — точки
+        if (Math.random() > 0.5) {
+          const chars = ['❄', '❅', '❆', '✻', '✼'];
+          flake.textContent = chars[Math.floor(Math.random() * chars.length)];
+          flake.style.fontSize = (0.5 + Math.random() * 1.1) + 'rem';
+        } else {
+          flake.classList.add('dot');
+          const size = 2 + Math.random() * 4;
+          flake.style.width = size + 'px';
+          flake.style.height = size + 'px';
+        }
+
+        flake.style.left = Math.random() * 100 + 'vw';
+        flake.style.opacity = 0.4 + Math.random() * 0.6;
+
+        // Двойная анимация: падение + покачивание
+        const swayDuration = 3 + Math.random() * 4;
+        flake.style.animationName = 'fall, sway';
+        flake.style.animationDuration = (7 + Math.random() * 10) + 's, ' + swayDuration + 's';
+        flake.style.animationTimingFunction = 'linear, ease-in-out';
+        flake.style.animationIterationCount = 'infinite, infinite';
+        flake.style.animationDelay = (Math.random() * 10) + 's, 0s';
+
+        container.appendChild(flake);
+      }
+    })();
+  </script>
+
+</body>
+</html>
