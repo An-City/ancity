@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -16,29 +16,10 @@
   header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1.5rem; background: rgba(10, 22, 40, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(180, 220, 255, 0.15); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3); }
   .logo { font-size: 1.8rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; background: linear-gradient(135deg, #8ec5ff, #e0f0ff, #6a9bd4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; filter: drop-shadow(0 0 15px rgba(140, 200, 255, 0.4)); cursor: pointer; }
   
-  /* === МИНИ-ВХОД В АДМИНКУ === */
-  .admin-mini-btn { 
-    display: flex; align-items: center; gap: 0.5rem;
-    background: rgba(255, 255, 255, 0.04); 
-    border: 1px solid rgba(180, 220, 255, 0.15);
-    color: #8ec5ff; padding: 0.4rem 0.8rem; 
-    border-radius: 20px; cursor: pointer; 
-    font-size: 0.85rem; font-weight: 600;
-    transition: all 0.3s ease;
-  }
-  .admin-mini-btn:hover { 
-    background: rgba(140, 200, 255, 0.15); border-color: rgba(180, 220, 255, 0.5); 
-    box-shadow: 0 0 15px rgba(140, 200, 255, 0.2);
-  }
-  .admin-mini-btn.active { background: #ff4757; color: #fff; border-color: #ff4757; }
+  .admin-mini-btn { display: flex; align-items: center; gap: 0.5rem; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(180, 220, 255, 0.15); color: #8ec5ff; padding: 0.4rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.3s ease; }
+  .admin-mini-btn:hover { background: rgba(140, 200, 255, 0.15); border-color: rgba(180, 220, 255, 0.5); box-shadow: 0 0 15px rgba(140, 200, 255, 0.2); }
 
-  /* Форма входа (скрытая) */
-  .admin-login-popup {
-    display: none; position: absolute; right: 1.5rem; top: 4rem;
-    background: rgba(14, 28, 48, 0.98); border: 1px solid rgba(180, 220, 255, 0.3);
-    border-radius: 12px; padding: 1.2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.8);
-    z-index: 100; flex-direction: column; gap: 0.8rem; width: 260px;
-  }
+  .admin-login-popup { display: none; position: absolute; right: 1.5rem; top: 4rem; background: rgba(14, 28, 48, 0.98); border: 1px solid rgba(180, 220, 255, 0.3); border-radius: 12px; padding: 1.2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.8); z-index: 100; flex-direction: column; gap: 0.8rem; width: 260px; }
   .admin-login-popup.show { display: flex; }
   .admin-login-popup input { padding: 0.7rem; background: rgba(0,0,0,0.3); border: 1px solid #3a6ea5; border-radius: 8px; color: #fff; width: 100%; font-size: 1rem; }
   .admin-login-popup button { padding: 0.7rem; background: #3a6ea5; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; }
@@ -87,7 +68,6 @@
   .news-date { min-width: 80px; color: #6a9bd4; font-size: 0.82rem; font-weight: 600; }
   footer { position: relative; z-index: 5; text-align: center; padding: 2rem 1rem; color: #5a7a9a; font-size: 0.85rem; border-top: 1px solid rgba(180, 220, 255, 0.08); background: rgba(10, 22, 40, 0.5); }
   
-  /* Стили для правил */
   .rules-list { list-style: none; padding: 0; margin-top: 1rem; counter-reset: rule; }
   .rules-list li { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(180, 220, 255, 0.1); border-radius: 12px; padding: 1rem 1.2rem 1rem 3rem; margin-bottom: 0.8rem; position: relative; color: #b8cfe8; line-height: 1.6; font-size: 0.95rem; counter-increment: rule; }
   .rules-list li::before { content: counter(rule); position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; }
@@ -101,7 +81,6 @@
     .admin-login-popup { right: 1rem; width: calc(100vw - 2rem); }
   }
 </style>
-<!-- Подключаем Supabase -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -112,12 +91,10 @@
   <div class="logo" onclick="scrollToTop()">AnCity</div>
   
   <div style="display: flex; gap: 10px; align-items: center;">
-    <!-- Кнопка админки -->
     <button class="admin-mini-btn" id="adminBtn" onclick="toggleAdminPopup(event)">
       🔑 <span>Админ</span>
     </button>
     
-    <!-- Меню -->
     <div class="menu">
       <button class="menu-btn" id="menuBtn" onclick="toggleMenu(event)"><span class="bars"><span></span><span></span><span></span></span> Меню</button>
       <div class="dropdown" id="dropdown">
@@ -129,7 +106,6 @@
     </div>
   </div>
 
-  <!-- Всплывающее окно входа -->
   <div class="admin-login-popup" id="adminPopup">
     <div style="color: #8ec5ff; font-weight: bold; margin-bottom: 0.5rem;">Вход в админ-панель</div>
     <input type="password" id="adminPass" placeholder="Пароль">
@@ -139,7 +115,6 @@
 </header>
 
 <main id="feed">
-  <!-- Блок информации -->
   <div class="feed-item show" data-category="info">
     <span class="tag tag-info">Информация</span>
     <h2>📖 История создания</h2>
@@ -174,7 +149,6 @@
     </div>
   </div>
 
-  <!-- ПРАВИЛА -->
   <div class="feed-item show" data-category="info">
     <span class="tag tag-info">Информация</span>
     <h2>📜 Правила в городе</h2>
@@ -187,7 +161,6 @@
     </ul>
   </div>
 
-  <!-- НОВОСТИ -->
   <div class="feed-item show" data-category="news">
     <span class="tag tag-news">Новости</span>
     <h2>📰 Новости</h2>
@@ -200,7 +173,6 @@
     <div id="eventsList"><p class="placeholder">Загрузка...</p></div>
   </div>
 
-  <!-- ЗАЯВКИ -->
   <div class="feed-item show" data-category="apply">
     <span class="tag tag-apply">Заявки</span>
     <h2>🏙 Заявка в город</h2>
@@ -236,9 +208,9 @@
 
 <script>
   // ==========================================
-  // ВСТАВЬ СВОИ ДАННЫЕ ИЗ SUPABASE СЮДА:
+  // ТВОИ ДАННЫЕ ИЗ SUPABASE
   // ==========================================
-  const SUPABASE_URL = "https://lvcokoxiywgipoooskst.supabase.co/rest/v1/"; 
+  const SUPABASE_URL = "https://lvcokoxiywgipoooskst.supabase.co/rest/v1/";
   const SUPABASE_KEY = "sb_publishable_02ZSNVt3XbGWUjCazZXwvA_p0n5kJ9E"; 
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -264,7 +236,7 @@
   });
 
   function loginAdmin() {
-    const pass = document.getElementById('adminPass').value.trim(); // Очистка от пробелов
+    const pass = document.getElementById('adminPass').value.trim(); 
     
     if (pass === "AnCity_Winter_2027") {
       localStorage.setItem('ancity_admin_session', 'true');
@@ -372,7 +344,6 @@
 
   window.onload = () => {
     loadNews();
-    // Автообновление новостей каждые 10 секунд
     setInterval(loadNews, 10000); 
   };
 </script>
