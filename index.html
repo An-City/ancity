@@ -87,6 +87,12 @@
   .news-date { min-width: 80px; color: #6a9bd4; font-size: 0.82rem; font-weight: 600; }
   footer { position: relative; z-index: 5; text-align: center; padding: 2rem 1rem; color: #5a7a9a; font-size: 0.85rem; border-top: 1px solid rgba(180, 220, 255, 0.08); background: rgba(10, 22, 40, 0.5); }
   
+  /* Стили для правил */
+  .rules-list { list-style: none; padding: 0; margin-top: 1rem; counter-reset: rule; }
+  .rules-list li { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(180, 220, 255, 0.1); border-radius: 12px; padding: 1rem 1.2rem 1rem 3rem; margin-bottom: 0.8rem; position: relative; color: #b8cfe8; line-height: 1.6; font-size: 0.95rem; counter-increment: rule; }
+  .rules-list li::before { content: counter(rule); position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; }
+  .rules-list b { color: #8ec5ff; }
+
   @media (max-width: 600px) { 
     .logo { font-size: 1.4rem; } 
     .menu-btn { padding: 0.5rem 0.9rem; font-size: 0.85rem; } 
@@ -168,6 +174,19 @@
     </div>
   </div>
 
+  <!-- ПРАВИЛА -->
+  <div class="feed-item show" data-category="info">
+    <span class="tag tag-info">Информация</span>
+    <h2>📜 Правила в городе</h2>
+    <ul class="rules-list">
+      <li><b>Уважение:</b> Запрещены оскорбления, травля и унижение других игроков. Общайтесь дружелюбно.</li>
+      <li><b>Читы и баги:</b> Запрещено использование сторонних программ, читов и эксплойтов. О найденных багах сообщайте администрации.</li>
+      <li><b>Гриферство:</b> Запрещено разрушение чужих построек и кража ресурсов без согласия владельца.</li>
+      <li><b>Спам и реклама:</b> Запрещена реклама сторонних проектов и флуд в чате города.</li>
+      <li><b>Администрация:</b> Решения модераторов и мэра города являются окончательными. Обжаловать их можно в личных сообщениях VK.</li>
+    </ul>
+  </div>
+
   <!-- НОВОСТИ -->
   <div class="feed-item show" data-category="news">
     <span class="tag tag-news">Новости</span>
@@ -219,14 +238,15 @@
   // ==========================================
   // ВСТАВЬ СВОИ ДАННЫЕ ИЗ SUPABASE СЮДА:
   // ==========================================
-  const SUPABASE_URL = "https://lvcokoxiywgipoooskst.supabase.co/rest/v1/"; 
-  const SUPABASE_KEY = "sb_publishable_02ZSNVt3XbGWUjCazZXwvA_p0n5kJ9E"; 
+  const SUPABASE_URL = "ТВОЙ_PROJECT_URL"; 
+  const SUPABASE_KEY = "ТВОЙ_ANON_KEY"; 
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   // ==========================================
   // ЛОГИКА АДМИНКИ (ВХОД)
   // ==========================================
-  const PASSWORD_HASH = "91e814b0d1d4d832287fc85186f9e9b213fb3111d6ad9e2971268b7c1ee8b0c5"; // admin123
+  // Хэш от пароля: AnCity_Winter_2027
+  const PASSWORD_HASH = "91e814b0d1d4d832287fc85186f9e9b213fb3111d6ad9e2971268b7c1ee8b0c5"; 
   let loginAttempts = 0;
 
   async function sha256(message) {
@@ -242,7 +262,6 @@
     document.getElementById('adminPopup').classList.toggle('show');
   }
 
-  // Закрытие попапа при клике вне его
   document.addEventListener('click', (e) => { 
     if (!document.getElementById('adminPopup').contains(e.target) && e.target.id !== 'adminBtn') {
       document.getElementById('adminPopup').classList.remove('show');
@@ -260,7 +279,7 @@
       loginAttempts++;
       document.getElementById('adminError').style.display = 'block';
       if (loginAttempts >= 3) {
-        document.getElementById('adminError').textContent = 'Слишком много попыток. Подождите.';
+        document.getElementById('adminError').textContent = 'Слишком много попыток. Подождите 10 сек.';
         document.getElementById('adminPass').disabled = true;
         setTimeout(() => {
           document.getElementById('adminPass').disabled = false;
@@ -277,6 +296,7 @@
   // ==========================================
   function toggleMenu(e) { e.stopPropagation(); document.getElementById('adminPopup').classList.remove('show'); document.getElementById('dropdown').classList.toggle('open'); }
   document.addEventListener('click', (e) => { if (!document.querySelector('.menu').contains(e.target)) document.getElementById('dropdown').classList.remove('open'); });
+  
   function filterFeed(category, btn) {
     document.querySelectorAll('.feed-item').forEach(item => {
       if (category === 'all' || item.dataset.category === category) item.classList.add('show');
@@ -310,14 +330,17 @@
   async function loadNews() {
     const { data, error } = await supabaseClient.from('posts').select('*').order('created_at', { ascending: false });
     if (error) return console.error(error);
+    
     const news = data.filter(p => p.type === 'news');
     const events = data.filter(p => p.type === 'event');
+    
     document.getElementById('newsList').innerHTML = news.length ? news.map(n => `
       <div class="news-item">
         <div class="news-date">${new Date(n.created_at).toLocaleDateString()}</div>
         <div><strong>${n.title}</strong><p>${n.text}</p></div>
       </div>
     `).join('') : '<p class="placeholder">Новостей пока нет...</p>';
+    
     document.getElementById('eventsList').innerHTML = events.length ? events.map(e => `
       <div class="news-item">
         <div class="news-date">${new Date(e.created_at).toLocaleDateString()}</div>
