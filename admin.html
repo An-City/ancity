@@ -13,12 +13,10 @@
   .header h1 { color: #ff8a8a; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
   .header-actions { display: flex; gap: 10px; }
   .btn-nav { background: rgba(255,255,255,0.06); border: 1px solid rgba(180, 220, 255, 0.2); color: #cfe2ff; padding: 0.6rem 1rem; border-radius: 30px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; font-weight: 600; transition: 0.2s; }
-  .btn-nav:hover { background: rgba(140, 200, 255, 0.15); }
   .btn-logout { background: transparent; border: 1px solid #ff4757; color: #ff4757; padding: 0.6rem 1rem; border-radius: 30px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: 0.2s; }
-  .btn-logout:hover { background: rgba(255, 71, 87, 0.1); }
 
-  .nav-buttons { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
-  .nav-buttons button { flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(180, 220, 255, 0.1); color: #b8cfe8; padding: 0.8rem; border-radius: 12px; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: 0.2s; }
+  .nav-buttons { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; overflow-x: auto; padding-bottom: 5px; }
+  .nav-buttons button { flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(180, 220, 255, 0.1); color: #b8cfe8; padding: 0.8rem; border-radius: 12px; cursor: pointer; font-size: 0.9rem; font-weight: 600; white-space: nowrap; }
   .nav-buttons button.active { background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; border-color: #3a6ea5; }
 
   .tab-content { display: none; animation: fadeIn 0.3s ease; }
@@ -31,7 +29,7 @@
 
   .form-group { margin-bottom: 1rem; }
   label { display: block; margin-bottom: 0.4rem; color: #b8cfe8; font-size: 0.9rem; }
-  input, textarea { width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.2); border: 1px solid #2a4d7a; border-radius: 10px; color: #fff; font-size: 0.95rem; outline: none; }
+  input, select, textarea { width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.2); border: 1px solid #2a4d7a; border-radius: 10px; color: #fff; font-size: 0.95rem; outline: none; }
   input:focus, textarea:focus { border-color: #6a9bd4; }
   textarea { resize: vertical; min-height: 100px; }
   .btn-submit { background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; border: none; padding: 0.8rem 1.5rem; border-radius: 30px; cursor: pointer; font-weight: 600; width: 100%; font-size: 1rem; margin-top: 0.5rem; }
@@ -44,6 +42,8 @@
   .action-buttons { display: flex; gap: 10px; margin-top: 1rem; }
   .btn-accept { background: rgba(53, 200, 110, 0.15); border: 1px solid #35c86e; color: #35c86e; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; flex: 1; }
   .btn-accept:hover { background: #35c86e; color: #fff; }
+  .btn-passport { background: rgba(100, 180, 255, 0.15); border: 1px solid #8ec5ff; color: #8ec5ff; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; flex: 1; }
+  .btn-passport:hover { background: #8ec5ff; color: #000; }
   .btn-reject { background: rgba(255, 71, 87, 0.15); border: 1px solid #ff4757; color: #ff4757; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; flex: 1; }
   .btn-reject:hover { background: #ff4757; color: #fff; }
   
@@ -67,11 +67,11 @@
 
   <div id="globalError"></div>
 
-  <!-- Кнопки вкладок -->
   <div class="nav-buttons">
     <button class="active" onclick="switchTab('apps', this)">📋 Заявки</button>
     <button onclick="switchTab('news', this)">📰 Новости</button>
     <button onclick="switchTab('event', this)">🎉 Ивенты</button>
+    <button onclick="switchTab('passports', this)">🪪 Паспорта</button>
   </div>
 
   <!-- ВКЛАДКА: ЗАЯВКИ -->
@@ -113,29 +113,43 @@
       <div id="adminEventsList"><p class="empty-msg">Загрузка...</p></div>
     </div>
   </div>
+
+  <!-- ВКЛАДКА: ПАСПОРТА -->
+  <div class="tab-content" id="tab-passports">
+    <div class="feed-card">
+      <h3>Выдать паспорт вручную</h3>
+      <div class="form-group"><label>Никнейм</label><input type="text" id="passNick"></div>
+      <div class="form-group"><label>VK</label><input type="text" id="passVk"></div>
+      <div class="form-group"><label>Профессия</label>
+        <select id="passProf">
+          <option value="Житель">Житель</option>
+          <option value="Стажёр">Стажёр</option>
+          <option value="Билдер">Билдер</option>
+          <option value="Дизайнер">Дизайнер</option>
+          <option value="Полиция">Полиция</option>
+          <option value="Поставщик">Поставщик</option>
+        </select>
+      </div>
+      <button class="btn-submit" onclick="createPassport()">Выдать паспорт</button>
+    </div>
+    <div class="feed-card">
+      <h3>Все паспорта <button class="btn-refresh" onclick="loadPassports()">🔄 Обновить</button></h3>
+      <div id="passportsList"><p class="empty-msg">Загрузка...</p></div>
+    </div>
+  </div>
 </div>
 
 <script>
   const SUPABASE_URL = "https://lvcokoxiywgipoooskst.supabase.co"; 
   const SUPABASE_KEY = "sb_publishable_02ZSNVt3XbGWUjCazZXwvA_p0n5kJ9E"; 
-  let supabaseClient;
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  // Безопасная инициализация
-  try {
-    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  } catch (e) {
-    showError("Ошибка подключения Supabase: " + e.message);
-  }
-
-  // Проверка входа
   if (localStorage.getItem('ancity_admin_session') !== 'true') {
     window.location.href = 'index.html';
   } else {
-    // Запускаем загрузку только если мы на странице
-    setTimeout(() => {
-      loadApps();
-      loadPosts();
-    }, 100);
+    loadApps();
+    loadPosts();
+    loadPassports();
   }
 
   function showError(msg) {
@@ -162,58 +176,54 @@
     document.getElementById('cityAppsList').innerHTML = '<p class="empty-msg">Загрузка...</p>';
     document.getElementById('jobAppsList').innerHTML = '<p class="empty-msg">Загрузка...</p>';
 
-    if(!supabaseClient) return showError("Нет подключения к базе.");
+    const { data: cityApps, error: errCity } = await supabase.from('applications').select('*').eq('type', 'city').order('created_at', { ascending: false });
+    const { data: jobApps, error: errJob } = await supabase.from('applications').select('*').eq('type', 'job').order('created_at', { ascending: false });
 
-    try {
-      const { data: cityApps, error: errCity } = await supabaseClient.from('applications').select('*').eq('type', 'city').order('created_at', { ascending: false });
-      const { data: jobApps, error: errJob } = await supabaseClient.from('applications').select('*').eq('type', 'job').order('created_at', { ascending: false });
+    if (errCity || errJob) return showError(errCity?.message || errJob?.message);
 
-      if (errCity || errJob) return showError(errCity?.message || errJob?.message);
-
-      document.getElementById('cityAppsList').innerHTML = cityApps && cityApps.length ? cityApps.map(a => `
-        <div class="app-card" id="app-${a.id}">
-          <p><strong>Ник:</strong> ${a.nick}</p>
-          <p><strong>VK:</strong> <a href="${a.vk}" target="_blank" class="vk">${a.vk}</a></p>
-          <p><strong>О себе:</strong> ${a.about || '-'}</p>
-          <p class="date">${new Date(a.created_at).toLocaleString()}</p>
-          <div class="action-buttons">
-            <button class="btn-accept" onclick="handleApp(${a.id})">✅ Принять</button>
-            <button class="btn-reject" onclick="handleApp(${a.id})">❌ Отклонить</button>
-          </div>
+    document.getElementById('cityAppsList').innerHTML = cityApps && cityApps.length ? cityApps.map(a => `
+      <div class="app-card" id="app-${a.id}">
+        <p><strong>Ник:</strong> ${a.nick}</p>
+        <p><strong>VK:</strong> ${a.vk}</p>
+        <p><strong>О себе:</strong> ${a.about || '-'}</p>
+        <p class="date">${new Date(a.created_at).toLocaleString()}</p>
+        <div class="action-buttons">
+          <button class="btn-accept" onclick="handleApp(${a.id})">✅ Принять</button>
+          <button class="btn-passport" onclick="quickPassport('${a.nick}', '${a.vk}', 'Житель')">🪪 Паспорт</button>
+          <button class="btn-reject" onclick="handleApp(${a.id})">❌ Отклонить</button>
         </div>
-      `).join('') : '<p class="empty-msg">Заявок в город нет.</p>';
+      </div>
+    `).join('') : '<p class="empty-msg">Заявок в город нет.</p>';
 
-      document.getElementById('jobAppsList').innerHTML = jobApps && jobApps.length ? jobApps.map(a => `
-        <div class="app-card" id="app-${a.id}">
-          <p><strong>Ник:</strong> ${a.nick}</p>
-          <p><strong>VK:</strong> <a href="${a.vk}" target="_blank" class="vk">${a.vk}</a></p>
-          <p><strong>Профессия:</strong> ${a.prof}</p>
-          <p><strong>Почему вы:</strong> ${a.about || '-'}</p>
-          <p class="date">${new Date(a.created_at).toLocaleString()}</p>
-          <div class="action-buttons">
-            <button class="btn-accept" onclick="handleApp(${a.id})">✅ Принять</button>
-            <button class="btn-reject" onclick="handleApp(${a.id})">❌ Отклонить</button>
-          </div>
+    document.getElementById('jobAppsList').innerHTML = jobApps && jobApps.length ? jobApps.map(a => `
+      <div class="app-card" id="app-${a.id}">
+        <p><strong>Ник:</strong> ${a.nick}</p>
+        <p><strong>VK:</strong> ${a.vk}</p>
+        <p><strong>Профессия:</strong> ${a.prof}</p>
+        <p><strong>Почему вы:</strong> ${a.about || '-'}</p>
+        <p class="date">${new Date(a.created_at).toLocaleString()}</p>
+        <div class="action-buttons">
+          <button class="btn-accept" onclick="handleApp(${a.id})">✅ Принять</button>
+          <button class="btn-passport" onclick="quickPassport('${a.nick}', '${a.vk}', '${a.prof}')">🪪 Паспорт</button>
+          <button class="btn-reject" onclick="handleApp(${a.id})">❌ Отклонить</button>
         </div>
-      `).join('') : '<p class="empty-msg">Заявок на профессии нет.</p>';
-
-    } catch (e) {
-      showError("Сбой загрузки заявок: " + e.message);
-    }
+      </div>
+    `).join('') : '<p class="empty-msg">Заявок на профессии нет.</p>';
   }
 
   async function handleApp(id) {
-    if (!confirm('Заявка будет удалена из списка. Продолжить?')) return;
-    
-    try {
-      const { error } = await supabaseClient.from('applications').delete().eq('id', id);
-      if (error) throw error;
-      
-      const card = document.getElementById(`app-${id}`);
-      if (card) card.remove();
-    } catch (e) {
-      showError("Ошибка при удалении: " + e.message);
-    }
+    if (!confirm('Удалить заявку?')) return;
+    const { error } = await supabase.from('applications').delete().eq('id', id);
+    if (error) return showError("Ошибка удаления: " + error.message);
+    loadApps();
+  }
+
+  // Быстрое создание паспорта из заявки
+  function quickPassport(nick, vk, prof) {
+    switchTab('passports', document.querySelector('.nav-buttons button:nth-child(4)'));
+    document.getElementById('passNick').value = nick;
+    document.getElementById('passVk').value = vk;
+    document.getElementById('passProf').value = prof;
   }
 
   // ================= НОВОСТИ И ИВЕНТЫ =================
@@ -221,76 +231,104 @@
     document.getElementById('adminNewsList').innerHTML = '<p class="empty-msg">Загрузка...</p>';
     document.getElementById('adminEventsList').innerHTML = '<p class="empty-msg">Загрузка...</p>';
 
-    if(!supabaseClient) return showError("Нет подключения к базе.");
+    const { data, error } = await supabase.from('posts').select('*').order('created_at', { ascending: false });
+    if (error) return showError(error.message);
+    
+    const news = data.filter(p => p.type === 'news');
+    const events = data.filter(p => p.type === 'event');
+    
+    document.getElementById('adminNewsList').innerHTML = news.length ? news.map(n => `
+      <div class="app-card">
+        <p><strong>${n.title}</strong></p>
+        <p>${n.text}</p>
+        <button class="btn-delete" onclick="deletePost(${n.id})">🗑 Удалить</button>
+      </div>
+    `).join('') : '<p class="empty-msg">Новостей нет.</p>';
 
-    try {
-      const { data, error } = await supabaseClient.from('posts').select('*').order('created_at', { ascending: false });
-      if (error) return showError(error.message);
-      
-      const news = data.filter(p => p.type === 'news');
-      const events = data.filter(p => p.type === 'event');
-      
-      document.getElementById('adminNewsList').innerHTML = news.length ? news.map(n => `
-        <div class="app-card">
-          <p><strong>${n.title}</strong></p>
-          <p>${n.text}</p>
-          <button class="btn-delete" onclick="deletePost(${n.id})">🗑 Удалить</button>
-        </div>
-      `).join('') : '<p class="empty-msg">Новостей нет.</p>';
-
-      document.getElementById('adminEventsList').innerHTML = events.length ? events.map(e => `
-        <div class="app-card">
-          <p><strong>${e.title}</strong></p>
-          <p>${e.text}</p>
-          <button class="btn-delete" onclick="deletePost(${e.id})">🗑 Удалить</button>
-        </div>
-      `).join('') : '<p class="empty-msg">Ивентов нет.</p>';
-
-    } catch (e) {
-      showError("Сбой загрузки постов: " + e.message);
-    }
+    document.getElementById('adminEventsList').innerHTML = events.length ? events.map(e => `
+      <div class="app-card">
+        <p><strong>${e.title}</strong></p>
+        <p>${e.text}</p>
+        <button class="btn-delete" onclick="deletePost(${e.id})">🗑 Удалить</button>
+      </div>
+    `).join('') : '<p class="empty-msg">Ивентов нет.</p>';
   }
 
   async function publish(type) {
-    if(!supabaseClient) return showError("Нет подключения к базе.");
-    
     let title, text;
     if (type === 'news') {
       title = document.getElementById('newsTitle').value.trim();
       text = document.getElementById('newsText').value.trim();
       if (!title || !text) return alert('Заполните все поля!');
+      const { error } = await supabase.from('posts').insert([{ type: 'news', title, text }]);
+      if (error) return showError(error.message);
+      document.getElementById('newsTitle').value = ''; document.getElementById('newsText').value = '';
     } else {
       title = document.getElementById('eventTitle').value.trim();
       text = document.getElementById('eventText').value.trim();
       if (!title || !text) return alert('Заполните все поля!');
+      const { error } = await supabase.from('posts').insert([{ type: 'event', title, text }]);
+      if (error) return showError(error.message);
+      document.getElementById('eventTitle').value = ''; document.getElementById('eventText').value = '';
     }
-
-    try {
-      const { error } = await supabaseClient.from('posts').insert([{ type: type, title, text }]);
-      if (error) throw error;
-      
-      if (type === 'news') {
-        document.getElementById('newsTitle').value = ''; document.getElementById('newsText').value = '';
-      } else {
-        document.getElementById('eventTitle').value = ''; document.getElementById('eventText').value = '';
-      }
-      
-      alert('Успешно опубликовано!');
-      loadPosts();
-    } catch (e) {
-      showError("Ошибка публикации: " + e.message);
-    }
+    alert('Опубликовано!');
+    loadPosts();
   }
 
   async function deletePost(id) {
-    if (!confirm('Удалить этот пост?')) return;
-    try {
-      const { error } = await supabaseClient.from('posts').delete().eq('id', id);
-      if (error) throw error;
-      loadPosts();
-    } catch (e) {
-      showError("Ошибка при удалении: " + e.message);
-    }
+    if (!confirm('Удалить пост?')) return;
+    const { error } = await supabase.from('posts').delete().eq('id', id);
+    if (error) return showError(error.message);
+    loadPosts();
+  }
+
+  // ================= ПАСПОРТА =================
+  async function createPassport() {
+    const nick = document.getElementById('passNick').value.trim();
+    const vk = document.getElementById('passVk').value.trim();
+    const prof = document.getElementById('passProf').value;
+
+    if (!nick) return alert('Введите никнейм!');
+
+    // Генерируем ID (например, ANC-1234)
+    const randomId = 'ANC-' + Math.floor(1000 + Math.random() * 9000);
+
+    const { error } = await supabase.from('passports').insert([{ 
+      citizen_id: randomId, 
+      nick: nick, 
+      vk: vk, 
+      profession: prof 
+    }]);
+
+    if (error) return showError("Ошибка создания: " + error.message);
+    
+    alert('Паспорт выдан! ID: ' + randomId);
+    document.getElementById('passNick').value = '';
+    document.getElementById('passVk').value = '';
+    loadPassports();
+  }
+
+  async function loadPassports() {
+    document.getElementById('passportsList').innerHTML = '<p class="empty-msg">Загрузка...</p>';
+    const { data, error } = await supabase.from('passports').select('*').order('join_date', { ascending: false });
+    if (error) return showError(error.message);
+
+    document.getElementById('passportsList').innerHTML = data && data.length ? data.map(p => `
+      <div class="app-card">
+        <p><strong>ID:</strong> ${p.citizen_id}</p>
+        <p><strong>Ник:</strong> ${p.nick}</p>
+        <p><strong>Профессия:</strong> ${p.profession}</p>
+        <p class="date">Выдан: ${new Date(p.join_date).toLocaleDateString()}</p>
+        <button class="btn-delete" onclick="deletePassport(${p.id})">🗑 Удалить</button>
+      </div>
+    `).join('') : '<p class="empty-msg">Паспортов пока нет.</p>';
+  }
+
+  async function deletePassport(id) {
+    if (!confirm('Удалить паспорт?')) return;
+    const { error } = await supabase.from('passports').delete().eq('id', id);
+    if (error) return showError(error.message);
+    loadPassports();
   }
 </script>
 </body>
