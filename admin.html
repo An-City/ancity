@@ -19,8 +19,7 @@
 
   .nav-buttons { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
   .nav-buttons button { flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(180, 220, 255, 0.1); color: #b8cfe8; padding: 0.8rem; border-radius: 12px; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: 0.2s; }
-  .nav-buttons button:hover { background: rgba(255, 255, 255, 0.1); }
-  .nav-buttons button.active { background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; border-color: #3a6ea5; box-shadow: 0 0 15px rgba(58, 110, 165, 0.4); }
+  .nav-buttons button.active { background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; border-color: #3a6ea5; }
 
   .tab-content { display: none; animation: fadeIn 0.3s ease; }
   .tab-content.active { display: block; }
@@ -28,16 +27,14 @@
 
   .feed-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(180, 220, 255, 0.1); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; backdrop-filter: blur(5px); }
   .feed-card h3 { color: #8ec5ff; margin-bottom: 1rem; font-size: 1.1rem; border-left: 3px solid #6a9bd4; padding-left: 10px; display: flex; justify-content: space-between; align-items: center;}
-  
   .btn-refresh { background: rgba(255, 255, 255, 0.1); border: none; color: #fff; padding: 0.4rem 0.8rem; border-radius: 8px; cursor: pointer; font-size: 0.8rem; }
 
   .form-group { margin-bottom: 1rem; }
   label { display: block; margin-bottom: 0.4rem; color: #b8cfe8; font-size: 0.9rem; }
-  input, textarea { width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.2); border: 1px solid #2a4d7a; border-radius: 10px; color: #fff; font-size: 0.95rem; outline: none; transition: 0.2s; }
-  input:focus, textarea:focus { border-color: #6a9bd4; box-shadow: 0 0 10px rgba(106, 155, 212, 0.2); }
+  input, textarea { width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.2); border: 1px solid #2a4d7a; border-radius: 10px; color: #fff; font-size: 0.95rem; outline: none; }
+  input:focus, textarea:focus { border-color: #6a9bd4; }
   textarea { resize: vertical; min-height: 100px; }
-  .btn-submit { background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; border: none; padding: 0.8rem 1.5rem; border-radius: 30px; cursor: pointer; font-weight: 600; width: 100%; font-size: 1rem; transition: 0.2s; margin-top: 0.5rem; }
-  .btn-submit:hover { background: linear-gradient(135deg, #4a7eb5, #3a5d8a); transform: translateY(-1px); }
+  .btn-submit { background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; border: none; padding: 0.8rem 1.5rem; border-radius: 30px; cursor: pointer; font-weight: 600; width: 100%; font-size: 1rem; margin-top: 0.5rem; }
 
   .app-card { background: rgba(0,0,0,0.2); border: 1px solid rgba(180, 220, 255, 0.08); padding: 1.2rem; border-radius: 12px; margin-bottom: 1rem; }
   .app-card p { margin-bottom: 0.4rem; font-size: 0.9rem; line-height: 1.5; }
@@ -45,18 +42,12 @@
   .app-card .date { color: #6a8ab0; font-size: 0.8rem; margin-top: 0.5rem; display: block; }
   
   .action-buttons { display: flex; gap: 10px; margin-top: 1rem; }
-  .btn-accept { background: rgba(53, 200, 110, 0.15); border: 1px solid #35c86e; color: #35c86e; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; flex: 1; transition: 0.2s; }
+  .btn-accept { background: rgba(53, 200, 110, 0.15); border: 1px solid #35c86e; color: #35c86e; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; flex: 1; }
   .btn-accept:hover { background: #35c86e; color: #fff; }
-  .btn-reject { background: rgba(255, 71, 87, 0.15); border: 1px solid #ff4757; color: #ff4757; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; flex: 1; transition: 0.2s; }
+  .btn-reject { background: rgba(255, 71, 87, 0.15); border: 1px solid #ff4757; color: #ff4757; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; flex: 1; }
   .btn-reject:hover { background: #ff4757; color: #fff; }
   
-  .btn-edit { background: rgba(255, 180, 100, 0.15); border: 1px solid #ffc888; color: #ffc888; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: 0.2s; }
-  .btn-edit:hover { background: #ffc888; color: #000; }
-  .btn-delete { background: rgba(255, 71, 87, 0.15); border: 1px solid #ff4757; color: #ff4757; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: 0.2s; }
-  .btn-delete:hover { background: #ff4757; color: #fff; }
-
-  #editFormContainer { display: none; background: rgba(58, 110, 165, 0.1); border: 1px solid #3a6ea5; padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; }
-  #editFormContainer h3 { color: #ffc888; margin-bottom: 1rem; }
+  .btn-delete { background: rgba(255, 71, 87, 0.15); border: 1px solid #ff4757; color: #ff4757; padding: 0.4rem 0.8rem; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600; margin-top: 5px;}
 
   .empty-msg { color: #6a8ab0; font-style: italic; text-align: center; padding: 1rem; }
   #globalError { display: none; background: rgba(255, 71, 87, 0.15); border: 1px solid #ff4757; color: #ffb3b3; padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem; }
@@ -76,6 +67,7 @@
 
   <div id="globalError"></div>
 
+  <!-- Кнопки вкладок -->
   <div class="nav-buttons">
     <button class="active" onclick="switchTab('apps', this)">📋 Заявки</button>
     <button onclick="switchTab('news', this)">📰 Новости</button>
@@ -96,50 +88,28 @@
 
   <!-- ВКЛАДКА: НОВОСТИ -->
   <div class="tab-content" id="tab-news">
-    <div id="editNewsContainer" style="display:none; background: rgba(58, 110, 165, 0.1); border: 1px solid #3a6ea5; padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem;">
-      <h3 style="color: #ffc888; margin-bottom: 1rem;">Редактировать новость</h3>
-      <input type="hidden" id="editNewsId">
-      <div class="form-group"><label>Заголовок</label><input type="text" id="editNewsTitle"></div>
-      <div class="form-group"><label>Текст</label><textarea id="editNewsText"></textarea></div>
-      <div style="display: flex; gap: 10px;">
-        <button class="btn-submit" onclick="saveEdit('news')" style="background: #35c86e;">💾 Сохранить</button>
-        <button class="btn-submit" onclick="cancelEdit('news')" style="background: #555;">Отмена</button>
-      </div>
-    </div>
-
-    <div class="feed-card" id="addNewsCard">
+    <div class="feed-card">
       <h3>Добавить новость</h3>
-      <div class="form-group"><label>Заголовок</label><input type="text" id="newsTitle" placeholder="Введите заголовок"></div>
-      <div class="form-group"><label>Текст</label><textarea id="newsText" placeholder="Введите текст новости..."></textarea></div>
+      <div class="form-group"><label>Заголовок</label><input type="text" id="newsTitle"></div>
+      <div class="form-group"><label>Текст</label><textarea id="newsText"></textarea></div>
       <button class="btn-submit" onclick="publish('news')">Опубликовать</button>
     </div>
     <div class="feed-card">
-      <h3>Опубликованные новости <button class="btn-refresh" onclick="loadAdminPosts()">🔄 Обновить</button></h3>
+      <h3>Все новости <button class="btn-refresh" onclick="loadPosts()">🔄 Обновить</button></h3>
       <div id="adminNewsList"><p class="empty-msg">Загрузка...</p></div>
     </div>
   </div>
 
   <!-- ВКЛАДКА: ИВЕНТЫ -->
   <div class="tab-content" id="tab-event">
-    <div id="editEventContainer" style="display:none; background: rgba(58, 110, 165, 0.1); border: 1px solid #3a6ea5; padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem;">
-      <h3 style="color: #ffc888; margin-bottom: 1rem;">Редактировать ивент</h3>
-      <input type="hidden" id="editEventId">
-      <div class="form-group"><label>Название</label><input type="text" id="editEventTitle"></div>
-      <div class="form-group"><label>Описание</label><textarea id="editEventText"></textarea></div>
-      <div style="display: flex; gap: 10px;">
-        <button class="btn-submit" onclick="saveEdit('event')" style="background: #35c86e;">💾 Сохранить</button>
-        <button class="btn-submit" onclick="cancelEdit('event')" style="background: #555;">Отмена</button>
-      </div>
-    </div>
-
-    <div class="feed-card" id="addEventCard">
+    <div class="feed-card">
       <h3>Добавить ивент</h3>
-      <div class="form-group"><label>Название</label><input type="text" id="eventTitle" placeholder="Введите название ивента"></div>
-      <div class="form-group"><label>Описание</label><textarea id="eventText" placeholder="Введите описание..."></textarea></div>
+      <div class="form-group"><label>Название</label><input type="text" id="eventTitle"></div>
+      <div class="form-group"><label>Описание</label><textarea id="eventText"></textarea></div>
       <button class="btn-submit" onclick="publish('event')">Опубликовать</button>
     </div>
     <div class="feed-card">
-      <h3>Опубликованные ивенты <button class="btn-refresh" onclick="loadAdminPosts()">🔄 Обновить</button></h3>
+      <h3>Все ивенты <button class="btn-refresh" onclick="loadPosts()">🔄 Обновить</button></h3>
       <div id="adminEventsList"><p class="empty-msg">Загрузка...</p></div>
     </div>
   </div>
@@ -148,12 +118,24 @@
 <script>
   const SUPABASE_URL = "https://lvcokoxiywgipoooskst.supabase.co"; 
   const SUPABASE_KEY = "sb_publishable_02ZSNVt3XbGWUjCazZXwvA_p0n5kJ9E"; 
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  let supabaseClient;
 
+  // Безопасная инициализация
+  try {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  } catch (e) {
+    showError("Ошибка подключения Supabase: " + e.message);
+  }
+
+  // Проверка входа
   if (localStorage.getItem('ancity_admin_session') !== 'true') {
     window.location.href = 'index.html';
   } else {
-    loadAllData();
+    // Запускаем загрузку только если мы на странице
+    setTimeout(() => {
+      loadApps();
+      loadPosts();
+    }, 100);
   }
 
   function showError(msg) {
@@ -175,19 +157,16 @@
     document.getElementById('tab-' + id).classList.add('active');
   }
 
-  async function loadAllData() {
-    loadApps();
-    loadAdminPosts();
-  }
-
   // ================= ЗАЯВКИ =================
   async function loadApps() {
     document.getElementById('cityAppsList').innerHTML = '<p class="empty-msg">Загрузка...</p>';
     document.getElementById('jobAppsList').innerHTML = '<p class="empty-msg">Загрузка...</p>';
 
+    if(!supabaseClient) return showError("Нет подключения к базе.");
+
     try {
-      const { data: cityApps, error: errCity } = await supabase.from('applications').select('*').eq('type', 'city').order('created_at', { ascending: false });
-      const { data: jobApps, error: errJob } = await supabase.from('applications').select('*').eq('type', 'job').order('created_at', { ascending: false });
+      const { data: cityApps, error: errCity } = await supabaseClient.from('applications').select('*').eq('type', 'city').order('created_at', { ascending: false });
+      const { data: jobApps, error: errJob } = await supabaseClient.from('applications').select('*').eq('type', 'job').order('created_at', { ascending: false });
 
       if (errCity || errJob) return showError(errCity?.message || errJob?.message);
 
@@ -198,8 +177,8 @@
           <p><strong>О себе:</strong> ${a.about || '-'}</p>
           <p class="date">${new Date(a.created_at).toLocaleString()}</p>
           <div class="action-buttons">
-            <button class="btn-accept" onclick="handleApp(${a.id}, 'accept')">✅ Принять</button>
-            <button class="btn-reject" onclick="handleApp(${a.id}, 'reject')">❌ Отклонить</button>
+            <button class="btn-accept" onclick="handleApp(${a.id})">✅ Принять</button>
+            <button class="btn-reject" onclick="handleApp(${a.id})">❌ Отклонить</button>
           </div>
         </div>
       `).join('') : '<p class="empty-msg">Заявок в город нет.</p>';
@@ -212,39 +191,40 @@
           <p><strong>Почему вы:</strong> ${a.about || '-'}</p>
           <p class="date">${new Date(a.created_at).toLocaleString()}</p>
           <div class="action-buttons">
-            <button class="btn-accept" onclick="handleApp(${a.id}, 'accept')">✅ Принять</button>
-            <button class="btn-reject" onclick="handleApp(${a.id}, 'reject')">❌ Отклонить</button>
+            <button class="btn-accept" onclick="handleApp(${a.id})">✅ Принять</button>
+            <button class="btn-reject" onclick="handleApp(${a.id})">❌ Отклонить</button>
           </div>
         </div>
       `).join('') : '<p class="empty-msg">Заявок на профессии нет.</p>';
 
     } catch (e) {
-      showError(e.message);
+      showError("Сбой загрузки заявок: " + e.message);
     }
   }
 
-  async function handleApp(id, action) {
-    const confirmMsg = action === 'accept' ? 'Принять заявку?' : 'Отклонить и удалить заявку?';
-    if (!confirm(confirmMsg)) return;
-
-    const { error } = await supabase.from('applications').delete().eq('id', id);
-    if (error) return showError("Ошибка при удалении: " + error.message);
+  async function handleApp(id) {
+    if (!confirm('Заявка будет удалена из списка. Продолжить?')) return;
     
-    const card = document.getElementById(`app-${id}`);
-    if (card) {
-      card.style.opacity = '0';
-      card.style.transform = 'scale(0.9)';
-      setTimeout(() => card.remove(), 300);
+    try {
+      const { error } = await supabaseClient.from('applications').delete().eq('id', id);
+      if (error) throw error;
+      
+      const card = document.getElementById(`app-${id}`);
+      if (card) card.remove();
+    } catch (e) {
+      showError("Ошибка при удалении: " + e.message);
     }
   }
 
   // ================= НОВОСТИ И ИВЕНТЫ =================
-  async function loadAdminPosts() {
+  async function loadPosts() {
     document.getElementById('adminNewsList').innerHTML = '<p class="empty-msg">Загрузка...</p>';
     document.getElementById('adminEventsList').innerHTML = '<p class="empty-msg">Загрузка...</p>';
 
+    if(!supabaseClient) return showError("Нет подключения к базе.");
+
     try {
-      const { data, error } = await supabase.from('posts').select('*').order('created_at', { ascending: false });
+      const { data, error } = await supabaseClient.from('posts').select('*').order('created_at', { ascending: false });
       if (error) return showError(error.message);
       
       const news = data.filter(p => p.type === 'news');
@@ -254,11 +234,7 @@
         <div class="app-card">
           <p><strong>${n.title}</strong></p>
           <p>${n.text}</p>
-          <p class="date">${new Date(n.created_at).toLocaleString()}</p>
-          <div style="margin-top: 0.5rem; display: flex; gap: 10px;">
-            <button class="btn-edit" onclick="openEdit('news', ${n.id}, '${n.title.replace(/'/g, "\\'")}', '${n.text.replace(/'/g, "\\'")}')">✏️ Редактировать</button>
-            <button class="btn-delete" onclick="deletePost(${n.id})">🗑 Удалить</button>
-          </div>
+          <button class="btn-delete" onclick="deletePost(${n.id})">🗑 Удалить</button>
         </div>
       `).join('') : '<p class="empty-msg">Новостей нет.</p>';
 
@@ -266,95 +242,55 @@
         <div class="app-card">
           <p><strong>${e.title}</strong></p>
           <p>${e.text}</p>
-          <p class="date">${new Date(e.created_at).toLocaleString()}</p>
-          <div style="margin-top: 0.5rem; display: flex; gap: 10px;">
-            <button class="btn-edit" onclick="openEdit('event', ${e.id}, '${e.title.replace(/'/g, "\\'")}', '${e.text.replace(/'/g, "\\'")}')">✏️ Редактировать</button>
-            <button class="btn-delete" onclick="deletePost(${e.id})">🗑 Удалить</button>
-          </div>
+          <button class="btn-delete" onclick="deletePost(${e.id})">🗑 Удалить</button>
         </div>
       `).join('') : '<p class="empty-msg">Ивентов нет.</p>';
 
     } catch (e) {
-      showError(e.message);
+      showError("Сбой загрузки постов: " + e.message);
     }
   }
 
   async function publish(type) {
+    if(!supabaseClient) return showError("Нет подключения к базе.");
+    
     let title, text;
     if (type === 'news') {
       title = document.getElementById('newsTitle').value.trim();
       text = document.getElementById('newsText').value.trim();
       if (!title || !text) return alert('Заполните все поля!');
-      const { error } = await supabase.from('posts').insert([{ type: 'news', title, text }]);
-      if (error) return showError(error.message);
-      document.getElementById('newsTitle').value = ''; document.getElementById('newsText').value = '';
     } else {
       title = document.getElementById('eventTitle').value.trim();
       text = document.getElementById('eventText').value.trim();
       if (!title || !text) return alert('Заполните все поля!');
-      const { error } = await supabase.from('posts').insert([{ type: 'event', title, text }]);
-      if (error) return showError(error.message);
-      document.getElementById('eventTitle').value = ''; document.getElementById('eventText').value = '';
     }
-    alert('Успешно опубликовано!');
-    loadAdminPosts();
+
+    try {
+      const { error } = await supabaseClient.from('posts').insert([{ type: type, title, text }]);
+      if (error) throw error;
+      
+      if (type === 'news') {
+        document.getElementById('newsTitle').value = ''; document.getElementById('newsText').value = '';
+      } else {
+        document.getElementById('eventTitle').value = ''; document.getElementById('eventText').value = '';
+      }
+      
+      alert('Успешно опубликовано!');
+      loadPosts();
+    } catch (e) {
+      showError("Ошибка публикации: " + e.message);
+    }
   }
 
   async function deletePost(id) {
     if (!confirm('Удалить этот пост?')) return;
-    const { error } = await supabase.from('posts').delete().eq('id', id);
-    if (error) return showError(error.message);
-    loadAdminPosts();
-  }
-
-  function openEdit(type, id, title, text) {
-    if (type === 'news') {
-      document.getElementById('editNewsId').value = id;
-      document.getElementById('editNewsTitle').value = title;
-      document.getElementById('editNewsText').value = text;
-      document.getElementById('editNewsContainer').style.display = 'block';
-      document.getElementById('addNewsCard').style.display = 'none';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      document.getElementById('editEventId').value = id;
-      document.getElementById('editEventTitle').value = title;
-      document.getElementById('editEventText').value = text;
-      document.getElementById('editEventContainer').style.display = 'block';
-      document.getElementById('addEventCard').style.display = 'none';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      const { error } = await supabaseClient.from('posts').delete().eq('id', id);
+      if (error) throw error;
+      loadPosts();
+    } catch (e) {
+      showError("Ошибка при удалении: " + e.message);
     }
-  }
-
-  function cancelEdit(type) {
-    if (type === 'news') {
-      document.getElementById('editNewsContainer').style.display = 'none';
-      document.getElementById('addNewsCard').style.display = 'block';
-    } else {
-      document.getElementById('editEventContainer').style.display = 'none';
-      document.getElementById('addEventCard').style.display = 'block';
-    }
-  }
-
-  async function saveEdit(type) {
-    let id, title, text;
-    if (type === 'news') {
-      id = document.getElementById('editNewsId').value;
-      title = document.getElementById('editNewsTitle').value.trim();
-      text = document.getElementById('editNewsText').value.trim();
-    } else {
-      id = document.getElementById('editEventId').value;
-      title = document.getElementById('editEventTitle').value.trim();
-      text = document.getElementById('editEventText').value.trim();
-    }
-
-    if (!title || !text) return alert('Заполните все поля!');
-
-    const { error } = await supabase.from('posts').update({ title, text }).eq('id', id);
-    if (error) return showError(error.message);
-    
-    alert('Пост обновлен!');
-    cancelEdit(type);
-    loadAdminPosts();
   }
 </script>
 </body>
