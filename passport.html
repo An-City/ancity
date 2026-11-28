@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnCity — Цифровой паспорт</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: linear-gradient(180deg, #0a1628 0%, #0f2137 40%, #132a44 100%); color: #e6f0ff; min-height: 100vh; padding: 2rem 1rem; display: flex; justify-content: center; align-items: center; }
+  .passport-card { background: rgba(255, 255, 255, 0.05); border: 2px solid #6a9bd4; border-radius: 20px; padding: 2rem; width: 100%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
+  .passport-card::before { content: '❄'; position: absolute; right: -20px; top: -20px; font-size: 150px; color: rgba(140, 200, 255, 0.05); }
+  
+  .header { text-align: center; margin-bottom: 2rem; border-bottom: 1px solid rgba(180, 220, 255, 0.2); padding-bottom: 1rem; }
+  .header h1 { font-size: 1.5rem; color: #8ec5ff; letter-spacing: 2px; text-transform: uppercase; }
+  .header p { font-size: 0.8rem; color: #6a8ab0; margin-top: 5px; }
+
+  .search-box { display: flex; flex-direction: column; gap: 10px; }
+  input { width: 100%; padding: 1rem; background: rgba(0,0,0,0.3); border: 1px solid #3a6ea5; border-radius: 12px; color: #fff; font-size: 1rem; text-align: center; outline: none; }
+  input:focus { border-color: #8ec5ff; box-shadow: 0 0 15px rgba(140, 200, 255, 0.2); }
+  button { background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; border: none; padding: 1rem; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 1rem; }
+  
+  .result { display: none; margin-top: 2rem; animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .info-row { margin-bottom: 1rem; }
+  .info-row label { font-size: 0.8rem; color: #6a8ab0; text-transform: uppercase; letter-spacing: 1px; }
+  .info-row p { font-size: 1.2rem; font-weight: 700; color: #e0f0ff; margin-top: 3px; }
+  
+  .photo-placeholder { width: 80px; height: 80px; background: linear-gradient(135deg, #1e3a5f, #2a4d7a); border-radius: 50%; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 2rem; border: 2px solid rgba(140, 200, 255, 0.3); }
+  
+  .error-msg { display: none; color: #ff6b6b; text-align: center; margin-top: 1rem; font-size: 0.9rem; }
+  .back-link { display: block; text-align: center; margin-top: 2rem; color: #6a9bd4; text-decoration: none; font-size: 0.9rem; }
+  .back-link:hover { text-decoration: underline; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div class="passport-card">
+  <div class="header">
+    <h1>AnCity</h1>
+    <p>Цифровой паспорт жителя</p>
+  </div>
+
+  <div class="search-box" id="searchBox">
+    <input type="text" id="searchId" placeholder="Введите ваш ID (например, ANC-1234)">
+    <button onclick="findPassport()">Найти паспорт</button>
+    <div class="error-msg" id="errorMsg">Паспорт с таким ID не найден.</div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="photo-placeholder">👤</div>
+    <div class="info-row">
+      <label>ID Гражданина</label>
+      <p id="resId"></p>
+    </div>
+    <div class="info-row">
+      <label>Никнейм</label>
+      <p id="resNick"></p>
+    </div>
+    <div class="info-row">
+      <label>Профессия</label>
+      <p id="resProf"></p>
+    </div>
+    <div class="info-row">
+      <label>Дата регистрации</label>
+      <p id="resDate"></p>
+    </div>
+    <div class="info-row" style="text-align: center; margin-top: 2rem; border-top: 1px solid rgba(180, 220, 255, 0.2); padding-top: 1rem;">
+      <p style="font-size: 0.8rem; color: #6a8ab0;">Гражданин города AnCity ❄</p>
+    </div>
+  </div>
+
+  <a href="index.html" class="back-link">← Вернуться на главную</a>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://lvcokoxiywgipoooskst.supabase.co"; 
+  const SUPABASE_KEY = "sb_publishable_02ZSNVt3XbGWUjCazZXwvA_p0n5kJ9E"; 
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  async function findPassport() {
+    const id = document.getElementById('searchId').value.trim().toUpperCase();
+    const errMsg = document.getElementById('errorMsg');
+    const resultDiv = document.getElementById('result');
+    const searchBox = document.getElementById('searchBox');
+
+    if (!id) return;
+
+    // Ищем в базе
+    const { data, error } = await supabase.from('passports').select('*').eq('citizen_id', id).single();
+
+    if (error || !data) {
+      errMsg.style.display = 'block';
+      resultDiv.style.display = 'none';
+      return;
+    }
+
+    // Показываем результат
+    errMsg.style.display = 'none';
+    searchBox.style.display = 'none';
+    resultDiv.style.display = 'block';
+
+    document.getElementById('resId').textContent = data.citizen_id;
+    document.getElementById('resNick').textContent = data.nick;
+    document.getElementById('resProf').textContent = data.profession;
+    document.getElementById('resDate').textContent = new Date(data.join_date).toLocaleDateString();
+  }
+</script>
+</body>
+</html>
