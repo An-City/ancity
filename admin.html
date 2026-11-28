@@ -10,9 +10,12 @@
   .container { max-width: 800px; margin: 0 auto; }
   
   /* Шапка */
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 12px; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 12px; flex-wrap: wrap; gap: 10px;}
   .header h1 { color: #ff8a8a; font-size: 1.2rem; }
-  .btn-logout { background: transparent; border: 1px solid #ff4757; color: #ff4757; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; }
+  
+  /* Кнопки */
+  .btn-nav { background: #3a6ea5; border: none; color: #fff; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-block; font-size: 0.9rem;}
+  .btn-logout { background: transparent; border: 1px solid #ff4757; color: #ff4757; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem;}
 
   /* Кнопки навигации */
   .nav-buttons { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
@@ -48,7 +51,10 @@
 <div class="container">
   <div class="header">
     <h1>⚙️ Управление AnCity</h1>
-    <button class="btn-logout" onclick="logout()">Выйти</button>
+    <div style="display: flex; gap: 10px;">
+      <a href="index.html" class="btn-nav">⬅ Назад</a>
+      <button class="btn-logout" onclick="logout()">Выйти</button>
+    </div>
   </div>
 
   <div id="globalError"></div>
@@ -90,6 +96,7 @@
   const SUPABASE_KEY = "sb_publishable_02ZSNVt3XbGWUjCazZXwvA_p0n5kJ9E"; 
   const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+  // Проверка входа
   if (localStorage.getItem('ancity_admin_session') !== 'true') {
     window.location.href = 'index.html';
   } else {
@@ -99,7 +106,7 @@
   function showError(msg) {
     const err = document.getElementById('globalError');
     err.style.display = 'block';
-    err.innerHTML = "<b>Ошибка:</b> " + msg;
+    err.innerHTML = "<b>Ошибка базы:</b> " + msg;
   }
 
   function logout() {
@@ -107,6 +114,7 @@
     window.location.href = 'index.html';
   }
 
+  // Переключение вкладок
   function switchTab(id, btn) {
     document.querySelectorAll('.nav-buttons button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -114,13 +122,13 @@
     document.getElementById('tab-' + id).classList.add('active');
   }
 
+  // Загрузка заявок
   async function loadApps() {
-    // Загружаем заявки
     const { data: cityApps, error: errCity } = await supabase.from('applications').select('*').eq('type', 'city').order('created_at', { ascending: false });
     const { data: jobApps, error: errJob } = await supabase.from('applications').select('*').eq('type', 'job').order('created_at', { ascending: false });
 
     if (errCity || errJob) {
-      showError("Не удалось загрузить заявки. " + (errCity?.message || errJob?.message));
+      showError("Не удалось загрузить заявки. Ошибка: " + (errCity?.message || errJob?.message));
       return;
     }
 
@@ -144,6 +152,7 @@
     `).join('') : '<p class="empty-msg">Заявок на профессии нет.</p>';
   }
 
+  // Публикация новостей и ивентов
   async function publish(type) {
     let title, text;
     if (type === 'news') {
