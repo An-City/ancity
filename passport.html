@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -23,7 +23,6 @@
   button { background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; border: none; padding: 1rem; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 1rem; transition: 0.2s; }
   button:hover { background: linear-gradient(135deg, #4a7eb5, #3a5d8a); }
 
-  /* Каталог */
   .catalog-title { color: #8ec5ff; font-size: 1.2rem; margin-bottom: 1rem; border-left: 3px solid #6a9bd4; padding-left: 10px; }
   .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .catalog-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(180, 220, 255, 0.1); border-radius: 12px; padding: 1rem; text-align: center; transition: 0.2s; cursor: pointer; }
@@ -31,7 +30,6 @@
   .catalog-item .nick { font-weight: bold; color: #e0f0ff; display: block; margin-bottom: 5px; }
   .catalog-item .prof { font-size: 0.8rem; color: #8ec5ff; }
   
-  /* Результат */
   .result { display: none; margin-top: 2rem; animation: fadeIn 0.5s ease; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(180, 220, 255, 0.2); padding: 1.5rem; border-radius: 16px; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
   
@@ -61,7 +59,6 @@
       <div class="error-msg" id="errorMsg">Житель с таким ником не найден.</div>
     </div>
 
-    <!-- Результат поиска -->
     <div class="result" id="result">
       <div class="photo-placeholder">👤</div>
       <div class="info-row">
@@ -86,7 +83,6 @@
     </div>
   </div>
 
-  <!-- Мини-каталог паспортов -->
   <div class="passport-card">
     <div class="catalog-title">📖 Каталог жителей</div>
     <div class="catalog-grid" id="catalogList">
@@ -109,9 +105,15 @@
 
     if (!searchStr) return;
 
-    const { data, error } = await supabase.from('passports').select('*').ilike('nick', searchStr).single();
+    // Используем eq (точное совпадение). Благодаря типу citext в базе, регистр не важен.
+    const { data, error } = await supabase.from('passports').select('*').eq('nick', searchStr).maybeSingle();
 
-    if (error || !data) {
+    if (error) {
+      alert("Ошибка поиска: " + error.message);
+      return;
+    }
+
+    if (!data) {
       errMsg.style.display = 'block';
       resultDiv.style.display = 'none';
       return;
@@ -145,4 +147,4 @@
   window.onload = loadCatalog;
 </script>
 </body>
-</html> 
+</html>
