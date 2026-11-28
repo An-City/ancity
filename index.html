@@ -79,13 +79,12 @@
   .rules-list li::before { content: counter(rule); position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; }
   .rules-list b { color: #8ec5ff; }
 
-  /* Стиль для кнопки паспорта */
   .passport-btn {
-    display: inline-flex; align-items: center; gap: 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     background: rgba(140, 200, 255, 0.1); border: 1px solid #8ec5ff; color: #8ec5ff;
-    padding: 0.8rem 1.5rem; border-radius: 30px; text-decoration: none; font-weight: bold; margin-top: 1rem; transition: 0.3s;
+    padding: 0.75rem 2rem; border-radius: 30px; text-decoration: none; font-weight: 600; margin-top: 1rem; transition: 0.3s; width: 100%;
   }
-  .passport-btn:hover { background: #8ec5ff; color: #000; transform: translateY(-2px); }
+  .passport-btn:hover { background: #8ec5ff; color: #000; }
 
   footer { position: relative; z-index: 5; text-align: center; padding: 2rem 1rem; color: #5a7a9a; font-size: 0.85rem; border-top: 1px solid rgba(180, 220, 255, 0.08); background: rgba(10, 22, 40, 0.5); }
 
@@ -137,8 +136,6 @@
     <h2>📖 История создания</h2>
     <p>Когда-то мы начинали с просто дома, а сейчас — это <strong>ОГРОМНЫЙ ПРОЕКТ</strong>! Мы по сегодняшний день развиваемся и делаем обновления для игроков АнСити.</p>
     <p>Зарождаться всё начало с популярности главных основателей — <strong>VOID NETHER KING</strong> и <strong>komok5000 (KoMoK13579)</strong>, которые просто организовали поселение и превратили это всё в сплочённую и дружную аудиторию.</p>
-    
-    <a href="passport.html" class="passport-btn">🪪 Проверить цифровой паспорт</a>
   </div>
 
   <div class="feed-item show" data-category="info">
@@ -224,6 +221,14 @@
       <div class="form-group"><label>Почему вы?</label><textarea id="job-about"></textarea></div>
       <button type="submit" class="btn">Отправить</button>
     </form>
+  </div>
+
+  <!-- ПАСПОРТ -->
+  <div class="feed-item show" data-category="apply">
+    <span class="tag tag-apply">Паспорт</span>
+    <h2>🪪 Цифровой паспорт</h2>
+    <p>Если ваша заявка была одобрена, вы можете проверить свой цифровой паспорт жителя города.</p>
+    <a href="passport.html" class="passport-btn">Проверить паспорт</a>
   </div>
 </main>
 
