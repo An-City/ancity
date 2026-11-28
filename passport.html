@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -20,6 +20,7 @@
   .search-box { display: flex; flex-direction: column; gap: 10px; }
   input { width: 100%; padding: 1rem; background: rgba(0,0,0,0.3); border: 1px solid #3a6ea5; border-radius: 12px; color: #fff; font-size: 1rem; text-align: center; outline: none; }
   input:focus { border-color: #8ec5ff; box-shadow: 0 0 15px rgba(140, 200, 255, 0.2); }
+  
   button { background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; border: none; padding: 1rem; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 1rem; transition: 0.2s; }
   button:hover { background: linear-gradient(135deg, #4a7eb5, #3a5d8a); }
 
@@ -54,9 +55,9 @@
     </div>
 
     <div class="search-box" id="searchBox">
-      <input type="text" id="searchInput" placeholder="Введите ваш Никнейм">
+      <input type="text" id="searchInput" placeholder="Введите Ник или ID (ANC-...)">
       <button onclick="findPassport()">Найти паспорт</button>
-      <div class="error-msg" id="errorMsg">Житель с таким ником не найден.</div>
+      <div class="error-msg" id="errorMsg">Житель с таким ником или ID не найден.</div>
     </div>
 
     <div class="result" id="result">
@@ -98,15 +99,26 @@
   const SUPABASE_KEY = "sb_publishable_02ZSNVt3XbGWUjCazZXwvA_p0n5kJ9E"; 
   const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+  // Универсальный поиск
   async function findPassport() {
-    const searchStr = document.getElementById('searchInput').value.trim();
+    let searchStr = document.getElementById('searchInput').value.trim();
     const errMsg = document.getElementById('errorMsg');
     const resultDiv = document.getElementById('result');
 
     if (!searchStr) return;
 
-    // Используем eq для точного поиска (благодаря типу citext в базе, регистр не важен)
-    const { data, error } = await supabase.from('passports').select('*').eq('nick', searchStr).maybeSingle();
+    let data, error;
+
+    // Если ввели ID (начинается с ANC-)
+    if (searchStr.toUpperCase().startsWith('ANC-')) {
+      const res = await supabase.from('passports').select('*').ilike('citizen_id', searchStr).maybeSingle();
+      data = res.data; error = res.error;
+    } 
+    // Иначе ищем по нику
+    else {
+      const res = await supabase.from('passports').select('*').ilike('nick', searchStr).maybeSingle();
+      data = res.data; error = res.error;
+    }
 
     if (error) {
       alert("Ошибка поиска: " + error.message);
@@ -128,25 +140,25 @@
     document.getElementById('resDate').textContent = new Date(data.join_date).toLocaleDateString();
   }
 
+  // Загрузка каталога
   async function loadCatalog() {
     const catalogDiv = document.getElementById('catalogList');
     
     try {
-      const { data, error } = await supabase.from('passports').select('nick, profession').order('join_date', { ascending: false });
+      const { data, error } = await supabase.from('passports').select('nick, profession, citizen_id').order('join_date', { ascending: false });
       
-      // Если база вернула ошибку
       if (error) {
-        catalogDiv.innerHTML = `<p style="color: #ff6b6b;">Ошибка базы: ${error.message}</p>`;
+        catalogDiv.innerHTML = `<div style="color: #ff6b6b; background: rgba(255,0,0,0.1); padding: 10px; border-radius: 8px; grid-column: 1 / -1;">
+          <b>Ошибка базы данных:</b><br>${error.message}
+        </div>`;
         return;
       }
 
-      // Если база пустая
       if (!data || data.length === 0) {
-        catalogDiv.innerHTML = '<p style="color: #6a8ab0; font-size: 0.9rem;">Пока нет зарегистрированных жителей.</p>';
+        catalogDiv.innerHTML = '<p style="color: #6a8ab0; font-size: 0.9rem; grid-column: 1 / -1;">Пока нет зарегистрированных жителей.</p>';
         return;
       }
 
-      // Если всё ок — выводим каталог
       catalogDiv.innerHTML = data.map(p => `
         <div class="catalog-item" onclick="document.getElementById('searchInput').value='${p.nick}'; findPassport(); window.scrollTo(0,0);">
           <span class="nick">${p.nick}</span>
@@ -155,7 +167,9 @@
       `).join('');
       
     } catch (e) {
-      catalogDiv.innerHTML = `<p style="color: #ff6b6b;">Сбой скрипта: ${e.message}</p>`;
+      catalogDiv.innerHTML = `<div style="color: #ff6b6b; background: rgba(255,0,0,0.1); padding: 10px; border-radius: 8px; grid-column: 1 / -1;">
+        <b>Сбой скрипта:</b><br>${e.message}
+      </div>`;
     }
   }
 
