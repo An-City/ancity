@@ -1,351 +1,151 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AnCity — Зимний город</title>
+<title>AnCity — Панель управления</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-  body { background: linear-gradient(180deg, #0a1628 0%, #0f2137 40%, #132a44 100%); color: #e6f0ff; min-height: 100vh; overflow-x: hidden; }
-  .snow-container { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
-  .snowflake { position: absolute; top: -20px; color: #e0f0ff; user-select: none; pointer-events: none; animation: fall linear infinite; will-change: transform, opacity; }
-  .snowflake.dot { border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(200,230,255,0.8); }
-  @keyframes fall { 0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; } 10% { opacity: 0.9; } 90% { opacity: 0.9; } 100% { transform: translateY(105vh) translateX(30px) rotate(360deg); opacity: 0; } }
-  @keyframes sway { 0%, 100% { margin-left: 0; } 50% { margin-left: 40px; } }
-  
-  header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1.5rem; background: rgba(10, 22, 40, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(180, 220, 255, 0.15); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3); }
-  .logo { font-size: 1.8rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; background: linear-gradient(135deg, #8ec5ff, #e0f0ff, #6a9bd4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; filter: drop-shadow(0 0 15px rgba(140, 200, 255, 0.4)); cursor: pointer; }
-  
-  .admin-mini-btn { display: flex; align-items: center; gap: 0.5rem; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(180, 220, 255, 0.15); color: #8ec5ff; padding: 0.4rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.3s ease; }
-  .admin-mini-btn:hover { background: rgba(140, 200, 255, 0.15); border-color: rgba(180, 220, 255, 0.5); box-shadow: 0 0 15px rgba(140, 200, 255, 0.2); }
-
-  .admin-login-popup { display: none; position: absolute; right: 1.5rem; top: 4rem; background: rgba(14, 28, 48, 0.98); border: 1px solid rgba(180, 220, 255, 0.3); border-radius: 12px; padding: 1.2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.8); z-index: 100; flex-direction: column; gap: 0.8rem; width: 260px; }
-  .admin-login-popup.show { display: flex; }
-  .admin-login-popup input { padding: 0.7rem; background: rgba(0,0,0,0.3); border: 1px solid #3a6ea5; border-radius: 8px; color: #fff; width: 100%; font-size: 1rem; }
-  .admin-login-popup button { padding: 0.7rem; background: #3a6ea5; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; }
-  .admin-login-popup .error-text { color: #ff6b6b; font-size: 0.8rem; display: none; }
-
-  .menu { position: relative; }
-  .menu-btn { display: flex; align-items: center; gap: 0.5rem; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(180, 220, 255, 0.25); color: #cfe2ff; padding: 0.55rem 1.1rem; border-radius: 30px; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: all 0.3s ease; }
-  .menu-btn:hover { background: rgba(140, 200, 255, 0.15); border-color: rgba(180, 220, 255, 0.5); box-shadow: 0 0 20px rgba(140, 200, 255, 0.2); }
-  .menu-btn .bars { display: inline-flex; flex-direction: column; gap: 3px; }
-  .menu-btn .bars span { display: block; width: 16px; height: 2px; background: #cfe2ff; border-radius: 2px; }
-  .dropdown { position: absolute; right: 0; top: calc(100% + 10px); min-width: 220px; background: rgba(14, 28, 48, 0.97); border: 1px solid rgba(180, 220, 255, 0.2); border-radius: 14px; padding: 0.5rem; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); display: none; flex-direction: column; gap: 2px; backdrop-filter: blur(10px); }
-  .dropdown.open { display: flex; animation: fadeIn 0.25s ease; }
-  .dropdown button { background: transparent; border: none; color: #cfe2ff; padding: 0.7rem 0.9rem; border-radius: 10px; cursor: pointer; text-align: left; font-size: 0.95rem; transition: all 0.2s ease; }
-  .dropdown button:hover { background: rgba(140, 200, 255, 0.15); color: #fff; }
-  .dropdown button.active { background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
-  
-  main { position: relative; z-index: 5; max-width: 820px; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
-  .feed-item { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(180, 220, 255, 0.12); border-radius: 16px; padding: 1.8rem; margin-bottom: 1.5rem; backdrop-filter: blur(8px); transition: transform 0.3s ease; display: none; }
-  .feed-item.show { display: block; animation: slideIn 0.4s ease; }
-  .feed-item:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3); }
-  @keyframes slideIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
-  .feed-item h2 { font-size: 1.5rem; margin-bottom: 1rem; color: #e0f0ff; border-left: 4px solid #6a9bd4; padding-left: 0.9rem; }
-  .feed-item h3 { font-size: 1.15rem; margin-bottom: 0.8rem; color: #8ec5ff; }
-  .feed-item p, .feed-item li { color: #b8cfe8; line-height: 1.7; margin-bottom: 0.6rem; }
-  .tag { display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; padding: 0.2rem 0.7rem; border-radius: 20px; margin-bottom: 0.8rem; }
-  .tag-info { background: rgba(140,200,255,0.15); color: #8ec5ff; }
-  .tag-news { background: rgba(100, 180, 255, 0.2); color: #8ec5ff; }
-  .tag-event { background: rgba(255, 180, 100, 0.2); color: #ffc888; }
-  .tag-apply { background: rgba(53, 200, 110, 0.18); color: #7ce0a4; }
-  .placeholder { color: #6a8ab0; font-style: italic; font-size: 0.95rem; }
-  .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin-top: 0.5rem; }
-  .team-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(180, 220, 255, 0.12); border-radius: 14px; padding: 1.3rem; text-align: center; }
-  .team-card:hover { border-color: rgba(140, 200, 255, 0.4); }
-  .avatar { width: 58px; height: 58px; border-radius: 50%; margin: 0 auto 0.8rem; background: linear-gradient(135deg, #1e3a5f, #2a4d7a); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: 2px solid rgba(140, 200, 255, 0.3); font-weight: 700; }
-  .team-card .role { color: #8ec5ff; font-size: 0.82rem; margin-top: 0.25rem; }
-  .form-group { margin-bottom: 1.1rem; }
+  body { background: #0a1628; color: #e6f0ff; min-height: 100vh; padding: 2rem 1rem; }
+  .container { max-width: 900px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+  .header h1 { color: #ff8a8a; }
+  .btn-logout { background: transparent; border: 1px solid #ff4757; color: #ff4757; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; }
+  .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .tabs button { background: rgba(255, 255, 255, 0.1); border: none; color: #fff; padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+  .tabs button.active { background: #3a6ea5; }
+  .tab-content { display: none; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(180, 220, 255, 0.1); padding: 1.5rem; border-radius: 16px; }
+  .tab-content.active { display: block; }
+  .form-group { margin-bottom: 1rem; }
   label { display: block; margin-bottom: 0.4rem; color: #b8cfe8; font-size: 0.9rem; }
-  input, select, textarea { width: 100%; padding: 0.75rem 1rem; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(180, 220, 255, 0.2); border-radius: 10px; color: #e6f0ff; font-size: 0.95rem; outline: none; }
-  input:focus, textarea:focus { border-color: #6a9bd4; box-shadow: 0 0 15px rgba(140, 200, 255, 0.15); }
-  textarea { resize: vertical; min-height: 95px; }
-  .btn { background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; border: 1px solid rgba(140, 200, 255, 0.4); padding: 0.75rem 2rem; border-radius: 30px; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: all 0.3s ease; }
-  .btn:hover { background: linear-gradient(135deg, #4a7eb5, #3a5d8a); transform: translateY(-1px); }
-  .news-item { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid rgba(180, 220, 255, 0.08); }
-  .news-item:last-child { border-bottom: none; padding-bottom: 0; }
-  .news-date { min-width: 80px; color: #6a9bd4; font-size: 0.82rem; font-weight: 600; }
-  footer { position: relative; z-index: 5; text-align: center; padding: 2rem 1rem; color: #5a7a9a; font-size: 0.85rem; border-top: 1px solid rgba(180, 220, 255, 0.08); background: rgba(10, 22, 40, 0.5); }
-  
-  .rules-list { list-style: none; padding: 0; margin-top: 1rem; counter-reset: rule; }
-  .rules-list li { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(180, 220, 255, 0.1); border-radius: 12px; padding: 1rem 1.2rem 1rem 3rem; margin-bottom: 0.8rem; position: relative; color: #b8cfe8; line-height: 1.6; font-size: 0.95rem; counter-increment: rule; }
-  .rules-list li::before { content: counter(rule); position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; }
-  .rules-list b { color: #8ec5ff; }
-
-  @media (max-width: 600px) { 
-    .logo { font-size: 1.4rem; } 
-    .menu-btn { padding: 0.5rem 0.9rem; font-size: 0.85rem; } 
-    .feed-item { padding: 1.2rem; } 
-    .feed-item h2 { font-size: 1.25rem; }
-    .admin-login-popup { right: 1rem; width: calc(100vw - 2rem); }
-  }
+  input, textarea, select { width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.2); border: 1px solid #2a4d7a; border-radius: 8px; color: #fff; font-size: 0.95rem; outline: none; }
+  textarea { resize: vertical; min-height: 100px; }
+  .btn-submit { background: #3a6ea5; color: #fff; border: none; padding: 0.8rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+  .btn-submit:hover { background: #4a7eb5; }
+  .app-card { background: rgba(0,0,0,0.2); border-left: 3px solid #3a6ea5; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+  .app-card p { margin-bottom: 0.3rem; font-size: 0.9rem; }
+  .app-card .vk { color: #8ec5ff; font-weight: bold; }
+  .app-card .date { color: #6a8ab0; font-size: 0.8rem; }
+  .empty-msg { color: #6a8ab0; font-style: italic; }
+  #globalError { display: none; background: rgba(255, 71, 87, 0.2); border: 1px solid #ff4757; color: #ffb3b3; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; word-break: break-all; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-<div class="snow-container" id="snowContainer"></div>
+<div class="container">
+  <div id="globalError"></div>
 
-<header>
-  <div class="logo" onclick="scrollToTop()">AnCity</div>
-  
-  <div style="display: flex; gap: 10px; align-items: center;">
-    <button class="admin-mini-btn" id="adminBtn" onclick="toggleAdminPopup(event)">
-      🔑 <span>Админ</span>
-    </button>
-    
-    <div class="menu">
-      <button class="menu-btn" id="menuBtn" onclick="toggleMenu(event)"><span class="bars"><span></span><span></span><span></span></span> Меню</button>
-      <div class="dropdown" id="dropdown">
-        <button class="active" onclick="filterFeed('all', this)">🏠 Всё (лента)</button>
-        <button onclick="filterFeed('info', this)">🏛️ Информация</button>
-        <button onclick="filterFeed('news', this)">📰 Новости и ивенты</button>
-        <button onclick="filterFeed('apply', this)">📝 Подача заявок</button>
-      </div>
-    </div>
+  <div class="header">
+    <h1>⚙️ Управление AnCity</h1>
+    <button class="btn-logout" onclick="logout()">Выйти</button>
   </div>
 
-  <div class="admin-login-popup" id="adminPopup">
-    <div style="color: #8ec5ff; font-weight: bold; margin-bottom: 0.5rem;">Вход в админ-панель</div>
-    <input type="password" id="adminPass" placeholder="Пароль">
-    <button onclick="loginAdmin()">Войти</button>
-    <div class="error-text" id="adminError">Неверный пароль!</div>
-  </div>
-</header>
-
-<main id="feed">
-  <div class="feed-item show" data-category="info">
-    <span class="tag tag-info">Информация</span>
-    <h2>📖 История создания</h2>
-    <p>Когда-то мы начинали с просто дома, а сейчас — это <strong>ОГРОМНЫЙ ПРОЕКТ</strong>! Мы по сегодняшний день развиваемся и делаем обновления для игроков АнСити.</p>
-    <p>Зарождаться всё начало с популярности главных основателей — <strong>VOID NETHER KING</strong> и <strong>komok5000 (KoMoK13579)</strong>, которые просто организовали поселение и превратили это всё в сплочённую и дружную аудиторию.</p>
+  <div class="tabs">
+    <button class="active" onclick="switchTab('apps', this)">📋 Заявки</button>
+    <button onclick="switchTab('news', this)">📰 Новости</button>
+    <button onclick="switchTab('events', this)">🎉 Ивенты</button>
   </div>
 
-  <div class="feed-item show" data-category="info">
-    <span class="tag tag-info">Информация</span>
-    <h2>👥 Команда города</h2>
-    <h3>👑 Основатели</h3>
-    <div class="team-grid">
-      <div class="team-card"><div class="avatar">K</div><div><strong>KoMoK13579</strong></div><div class="role">Основатель проекта AnCity</div></div>
-      <div class="team-card"><div class="avatar">V</div><div><strong>VOID NETHER KING</strong></div><div class="role">Основатель / Тех. админ</div></div>
-    </div>
-    <h3 style="margin-top:1.5rem;">🛡️ Модерация</h3>
-    <div class="team-grid">
-      <div class="team-card"><div class="avatar">O</div><div><strong>Okakokakavna</strong></div><div class="role">Дизайнер (Модератор)</div></div>
-      <div class="team-card"><div class="avatar">A</div><div><strong>Aska228creeper</strong></div><div class="role">Дизайнер (Модератор)</div></div>
-    </div>
-    <h3 style="margin-top:1.5rem;">❄ Стажёры / Помощники</h3>
-    <div class="team-grid">
-      <div class="team-card"><div class="avatar">M</div><div><strong>M1ckyyy</strong></div><div class="role">Работник AnCity</div></div>
-      <div class="team-card"><div class="avatar">N</div><div><strong>Normplaery</strong></div><div class="role">Работник AnCity</div></div>
-      <div class="team-card"><div class="avatar">T</div><div><strong>TakuzBox</strong></div><div class="role">Работник AnCity</div></div>
-      <div class="team-card"><div class="avatar">A</div><div><strong>AskaMen3252</strong></div><div class="role">Работник AnCity</div></div>
-    </div>
-    <h3 style="margin-top:1.5rem;">🤝 Проекты поддержки</h3>
-    <div class="team-grid">
-      <div class="team-card"><div class="avatar">L</div><div><strong>Команда города LUX</strong></div><div class="role">Проект поддержки</div></div>
-      <div class="team-card"><div class="avatar">G</div><div><strong>GienaSergo01</strong></div><div class="role">Гл. Спонсор!</div></div>
-    </div>
+  <div class="tab-content active" id="tab-apps">
+    <h3>Заявки в город</h3>
+    <div id="cityAppsList"><p class="empty-msg">Загрузка...</p></div>
+    <h3 style="margin-top:1.5rem;">Заявки на профессии</h3>
+    <div id="jobAppsList"><p class="empty-msg">Загрузка...</p></div>
   </div>
 
-  <div class="feed-item show" data-category="info">
-    <span class="tag tag-info">Информация</span>
-    <h2>📜 Правила в городе</h2>
-    <ul class="rules-list">
-      <li><b>Уважение:</b> Запрещены оскорбления, травля и унижение других игроков. Общайтесь дружелюбно.</li>
-      <li><b>Читы и баги:</b> Запрещено использование сторонних программ, читов и эксплойтов. О найденных багах сообщайте администрации.</li>
-      <li><b>Гриферство:</b> Запрещено разрушение чужих построек и кража ресурсов без согласия владельца.</li>
-      <li><b>Спам и реклама:</b> Запрещена реклама сторонних проектов и флуд в чате города.</li>
-      <li><b>Администрация:</b> Решения модераторов и мэра города являются окончательными. Обжаловать их можно в личных сообщениях VK.</li>
-    </ul>
+  <div class="tab-content" id="tab-news">
+    <h3>Добавить новость</h3>
+    <div class="form-group"><label>Заголовок</label><input type="text" id="newsTitle"></div>
+    <div class="form-group"><label>Текст</label><textarea id="newsText"></textarea></div>
+    <button class="btn-submit" onclick="publish('news')">Опубликовать</button>
   </div>
 
-  <div class="feed-item show" data-category="news">
-    <span class="tag tag-news">Новости</span>
-    <h2>📰 Новости</h2>
-    <div id="newsList"><p class="placeholder">Загрузка...</p></div>
+  <div class="tab-content" id="tab-events">
+    <h3>Добавить ивент</h3>
+    <div class="form-group"><label>Название</label><input type="text" id="eventTitle"></div>
+    <div class="form-group"><label>Описание</label><textarea id="eventText"></textarea></div>
+    <button class="btn-submit" onclick="publish('event')">Опубликовать</button>
   </div>
-
-  <div class="feed-item show" data-category="news">
-    <span class="tag tag-event">Ивенты</span>
-    <h2>🎉 Ивенты</h2>
-    <div id="eventsList"><p class="placeholder">Загрузка...</p></div>
-  </div>
-
-  <div class="feed-item show" data-category="apply">
-    <span class="tag tag-apply">Заявки</span>
-    <h2>🏙 Заявка в город</h2>
-    <form onsubmit="submitApp(event, 'city')">
-      <div class="form-group"><label>Никнейм</label><input type="text" id="city-nick" required></div>
-      <div class="form-group"><label>VK (ссылка)</label><input type="text" id="city-vk" required></div>
-      <div class="form-group"><label>О себе</label><textarea id="city-about"></textarea></div>
-      <button type="submit" class="btn">Отправить</button>
-    </form>
-  </div>
-
-  <div class="feed-item show" data-category="apply">
-    <span class="tag tag-apply">Заявки</span>
-    <h2>💼 Заявка на профессию</h2>
-    <form onsubmit="submitApp(event, 'job')">
-      <div class="form-group"><label>Никнейм</label><input type="text" id="job-nick" required></div>
-      <div class="form-group"><label>VK (ссылка)</label><input type="text" id="job-vk" required></div>
-      <div class="form-group"><label>Профессия</label>
-        <select id="job-select" required>
-          <option value="police">Полиция</option>
-          <option value="medic">Медик</option>
-          <option value="builder">Строитель</option>
-          <option value="other">Другое</option>
-        </select>
-      </div>
-      <div class="form-group"><label>Почему вы?</label><textarea id="job-about"></textarea></div>
-      <button type="submit" class="btn">Отправить</button>
-    </form>
-  </div>
-</main>
-
-<footer>© AnCity — Зимний город ❄ Все права защищены</footer>
+</div>
 
 <script>
-  // ==========================================
-  // ТВОИ ДАННЫЕ ИЗ SUPABASE
-  // ==========================================
   const SUPABASE_URL = "https://lvcokoxiywgipoooskst.supabase.co/rest/v1/";
   const SUPABASE_KEY = "sb_publishable_02ZSNVt3XbGWUjCazZXwvA_p0n5kJ9E"; 
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  // ==========================================
-  // ЛОГИКА АДМИНКИ (ВХОД)
-  // ==========================================
-  let loginAttempts = 0;
+  if (localStorage.getItem('ancity_admin_session') !== 'true') {
+    window.location.href = 'index.html';
+  } else {
+    loadApps();
+  }
 
-  function toggleAdminPopup(e) {
-    e.stopPropagation();
-    if (localStorage.getItem('ancity_admin_session') === 'true') {
-      window.location.href = 'admin.html';
+  function logout() {
+    localStorage.removeItem('ancity_admin_session');
+    window.location.href = 'index.html';
+  }
+
+  function showError(msg) {
+    const err = document.getElementById('globalError');
+    err.style.display = 'block';
+    err.innerHTML = "<b>Ошибка базы данных:</b> " + msg;
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+  }
+
+  async function loadApps() {
+    const { data: cityApps, error: errCity } = await supabase.from('applications').select('*').eq('type', 'city').order('created_at', { ascending: false });
+    const { data: jobApps, error: errJob } = await supabase.from('applications').select('*').eq('type', 'job').order('created_at', { ascending: false });
+
+    if (errCity || errJob) {
+      showError("Не удалось загрузить заявки. Проверь, создана ли таблица <b>applications</b> в Supabase. Ошибка: " + (errCity?.message || errJob?.message));
       return;
     }
-    document.getElementById('dropdown').classList.remove('open');
-    document.getElementById('adminPopup').classList.toggle('show');
-  }
 
-  document.addEventListener('click', (e) => { 
-    if (!document.getElementById('adminPopup').contains(e.target) && e.target.id !== 'adminBtn') {
-      document.getElementById('adminPopup').classList.remove('show');
-    }
-  });
-
-  function loginAdmin() {
-    const pass = document.getElementById('adminPass').value.trim(); 
-    
-    if (pass === "AnCity_Winter_2027") {
-      localStorage.setItem('ancity_admin_session', 'true');
-      window.location.href = 'admin.html';
-    } else {
-      loginAttempts++;
-      document.getElementById('adminError').style.display = 'block';
-      if (loginAttempts >= 3) {
-        document.getElementById('adminError').textContent = 'Слишком много попыток. Подождите 10 сек.';
-        document.getElementById('adminPass').disabled = true;
-        setTimeout(() => {
-          document.getElementById('adminPass').disabled = false;
-          loginAttempts = 0;
-          document.getElementById('adminError').style.display = 'none';
-          document.getElementById('adminError').textContent = 'Неверный пароль!';
-        }, 10000);
-      }
-    }
-  }
-
-  // ==========================================
-  // ОСТАЛЬНАЯ ЛОГИКА
-  // ==========================================
-  function toggleMenu(e) { e.stopPropagation(); document.getElementById('adminPopup').classList.remove('show'); document.getElementById('dropdown').classList.toggle('open'); }
-  document.addEventListener('click', (e) => { if (!document.querySelector('.menu').contains(e.target)) document.getElementById('dropdown').classList.remove('open'); });
-  
-  function filterFeed(category, btn) {
-    document.querySelectorAll('.feed-item').forEach(item => {
-      if (category === 'all' || item.dataset.category === category) item.classList.add('show');
-      else item.classList.remove('show');
-    });
-    document.querySelectorAll('.dropdown button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('dropdown').classList.remove('open');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
-
-  async function submitApp(e, type) {
-    e.preventDefault();
-    let data = { type: type };
-    if (type === 'city') {
-      data.nick = document.getElementById('city-nick').value;
-      data.vk = document.getElementById('city-vk').value;
-      data.about = document.getElementById('city-about').value;
-    } else {
-      data.nick = document.getElementById('job-nick').value;
-      data.vk = document.getElementById('job-vk').value;
-      data.prof = document.getElementById('job-select').value;
-      data.about = document.getElementById('job-about').value;
-    }
-    const { error } = await supabaseClient.from('applications').insert([data]);
-    if (error) alert('Ошибка отправки: ' + error.message);
-    else { alert('Заявка успешно отправлена!'); e.target.reset(); }
-  }
-
-  async function loadNews() {
-    const { data, error } = await supabaseClient.from('posts').select('*').order('created_at', { ascending: false });
-    if (error) return console.error(error);
-    
-    const news = data.filter(p => p.type === 'news');
-    const events = data.filter(p => p.type === 'event');
-    
-    document.getElementById('newsList').innerHTML = news.length ? news.map(n => `
-      <div class="news-item">
-        <div class="news-date">${new Date(n.created_at).toLocaleDateString()}</div>
-        <div><strong>${n.title}</strong><p>${n.text}</p></div>
+    document.getElementById('cityAppsList').innerHTML = cityApps && cityApps.length ? cityApps.map(a => `
+      <div class="app-card">
+        <p><strong>Ник:</strong> ${a.nick}</p>
+        <p><strong>VK:</strong> <span class="vk">${a.vk}</span></p>
+        <p><strong>О себе:</strong> ${a.about || '-'}</p>
+        <p class="date">${new Date(a.created_at).toLocaleString()}</p>
       </div>
-    `).join('') : '<p class="placeholder">Новостей пока нет...</p>';
-    
-    document.getElementById('eventsList').innerHTML = events.length ? events.map(e => `
-      <div class="news-item">
-        <div class="news-date">${new Date(e.created_at).toLocaleDateString()}</div>
-        <div><strong>${e.title}</strong><p>${e.text}</p></div>
+    `).join('') : '<p class="empty-msg">Заявок в город нет.</p>';
+
+    document.getElementById('jobAppsList').innerHTML = jobApps && jobApps.length ? jobApps.map(a => `
+      <div class="app-card">
+        <p><strong>Ник:</strong> ${a.nick}</p>
+        <p><strong>VK:</strong> <span class="vk">${a.vk}</span></p>
+        <p><strong>Профессия:</strong> ${a.prof}</p>
+        <p><strong>Почему вы:</strong> ${a.about || '-'}</p>
+        <p class="date">${new Date(a.created_at).toLocaleString()}</p>
       </div>
-    `).join('') : '<p class="placeholder">Ивентов пока нет...</p>';
+    `).join('') : '<p class="empty-msg">Заявок на профессии нет.</p>';
   }
 
-  (function createSnow() {
-    const container = document.getElementById('snowContainer');
-    const count = window.innerWidth < 600 ? 25 : 70;
-    for (let i = 0; i < count; i++) {
-      const flake = document.createElement('div');
-      flake.className = 'snowflake';
-      if (Math.random() > 0.5) {
-        const chars = ['❄', '❅', '❆', '✻', '✼'];
-        flake.textContent = chars[Math.floor(Math.random() * chars.length)];
-        flake.style.fontSize = (0.5 + Math.random() * 1.1) + 'rem';
-      } else {
-        flake.classList.add('dot');
-        const size = 2 + Math.random() * 4;
-        flake.style.width = size + 'px'; flake.style.height = size + 'px';
-      }
-      flake.style.left = Math.random() * 100 + 'vw';
-      flake.style.opacity = 0.4 + Math.random() * 0.6;
-      const swayDuration = 3 + Math.random() * 4;
-      flake.style.animationName = 'fall, sway';
-      flake.style.animationDuration = (7 + Math.random() * 10) + 's, ' + swayDuration + 's';
-      flake.style.animationTimingFunction = 'linear, ease-in-out';
-      flake.style.animationIterationCount = 'infinite, infinite';
-      flake.style.animationDelay = (Math.random() * 10) + 's, 0s';
-      container.appendChild(flake);
+  async function publish(type) {
+    let title, text;
+    if (type === 'news') {
+      title = document.getElementById('newsTitle').value;
+      text = document.getElementById('newsText').value;
+      if (!title || !text) return alert('Заполните все поля!');
+      const { error } = await supabase.from('posts').insert([{ type: 'news', title, text }]);
+      if (error) return showError("Не удалось опубликовать новость. Проверь таблицу <b>posts</b>. Ошибка: " + error.message);
+      document.getElementById('newsTitle').value = ''; document.getElementById('newsText').value = '';
+    } else {
+      title = document.getElementById('eventTitle').value;
+      text = document.getElementById('eventText').value;
+      if (!title || !text) return alert('Заполните все поля!');
+      const { error } = await supabase.from('posts').insert([{ type: 'event', title, text }]);
+      if (error) return showError("Не удалось опубликовать ивент. Проверь таблицу <b>posts</b>. Ошибка: " + error.message);
+      document.getElementById('eventTitle').value = ''; document.getElementById('eventText').value = '';
     }
-  })();
-
-  window.onload = () => {
-    loadNews();
-    setInterval(loadNews, 10000); 
-  };
+    alert('Успешно опубликовано!');
+  }
 </script>
 </body>
 </html>
