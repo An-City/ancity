@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -105,7 +105,7 @@
 
     if (!searchStr) return;
 
-    // Используем eq (точное совпадение). Благодаря типу citext в базе, регистр не важен.
+    // Используем eq для точного поиска (благодаря типу citext в базе, регистр не важен)
     const { data, error } = await supabase.from('passports').select('*').eq('nick', searchStr).maybeSingle();
 
     if (error) {
@@ -129,19 +129,34 @@
   }
 
   async function loadCatalog() {
-    const { data, error } = await supabase.from('passports').select('nick, profession').order('join_date', { ascending: false });
+    const catalogDiv = document.getElementById('catalogList');
     
-    if (error || !data || data.length === 0) {
-      document.getElementById('catalogList').innerHTML = '<p style="color: #6a8ab0; font-size: 0.9rem;">Пока нет зарегистрированных жителей.</p>';
-      return;
-    }
+    try {
+      const { data, error } = await supabase.from('passports').select('nick, profession').order('join_date', { ascending: false });
+      
+      // Если база вернула ошибку
+      if (error) {
+        catalogDiv.innerHTML = `<p style="color: #ff6b6b;">Ошибка базы: ${error.message}</p>`;
+        return;
+      }
 
-    document.getElementById('catalogList').innerHTML = data.map(p => `
-      <div class="catalog-item" onclick="document.getElementById('searchInput').value='${p.nick}'; findPassport(); window.scrollTo(0,0);">
-        <span class="nick">${p.nick}</span>
-        <span class="prof">${p.profession}</span>
-      </div>
-    `).join('');
+      // Если база пустая
+      if (!data || data.length === 0) {
+        catalogDiv.innerHTML = '<p style="color: #6a8ab0; font-size: 0.9rem;">Пока нет зарегистрированных жителей.</p>';
+        return;
+      }
+
+      // Если всё ок — выводим каталог
+      catalogDiv.innerHTML = data.map(p => `
+        <div class="catalog-item" onclick="document.getElementById('searchInput').value='${p.nick}'; findPassport(); window.scrollTo(0,0);">
+          <span class="nick">${p.nick}</span>
+          <span class="prof">${p.profession}</span>
+        </div>
+      `).join('');
+      
+    } catch (e) {
+      catalogDiv.innerHTML = `<p style="color: #ff6b6b;">Сбой скрипта: ${e.message}</p>`;
+    }
   }
 
   window.onload = loadCatalog;
