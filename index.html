@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -7,24 +7,31 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
   body { background: linear-gradient(180deg, #0a1628 0%, #0f2137 40%, #132a44 100%); color: #e6f0ff; min-height: 100vh; overflow-x: hidden; }
+  
+  /* ===== СНЕГ ===== */
   .snow-container { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
   .snowflake { position: absolute; top: -20px; color: #e0f0ff; user-select: none; pointer-events: none; animation: fall linear infinite; will-change: transform, opacity; }
   .snowflake.dot { border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(200,230,255,0.8); }
   @keyframes fall { 0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; } 10% { opacity: 0.9; } 90% { opacity: 0.9; } 100% { transform: translateY(105vh) translateX(30px) rotate(360deg); opacity: 0; } }
   @keyframes sway { 0%, 100% { margin-left: 0; } 50% { margin-left: 40px; } }
   
+  /* ===== ШАПКА ===== */
   header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1.5rem; background: rgba(10, 22, 40, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(180, 220, 255, 0.15); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3); }
   .logo { font-size: 1.8rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; background: linear-gradient(135deg, #8ec5ff, #e0f0ff, #6a9bd4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; filter: drop-shadow(0 0 15px rgba(140, 200, 255, 0.4)); cursor: pointer; }
   
+  /* === МИНИ-ВХОД В АДМИНКУ === */
   .admin-mini-btn { display: flex; align-items: center; gap: 0.5rem; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(180, 220, 255, 0.15); color: #8ec5ff; padding: 0.4rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.3s ease; }
   .admin-mini-btn:hover { background: rgba(140, 200, 255, 0.15); border-color: rgba(180, 220, 255, 0.5); box-shadow: 0 0 15px rgba(140, 200, 255, 0.2); }
+  .admin-mini-btn.active { background: #ff4757; color: #fff; border-color: #ff4757; }
 
+  /* Форма входа */
   .admin-login-popup { display: none; position: absolute; right: 1.5rem; top: 4rem; background: rgba(14, 28, 48, 0.98); border: 1px solid rgba(180, 220, 255, 0.3); border-radius: 12px; padding: 1.2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.8); z-index: 100; flex-direction: column; gap: 0.8rem; width: 260px; }
   .admin-login-popup.show { display: flex; }
   .admin-login-popup input { padding: 0.7rem; background: rgba(0,0,0,0.3); border: 1px solid #3a6ea5; border-radius: 8px; color: #fff; width: 100%; font-size: 1rem; }
   .admin-login-popup button { padding: 0.7rem; background: #3a6ea5; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; }
   .admin-login-popup .error-text { color: #ff6b6b; font-size: 0.8rem; display: none; }
 
+  /* Меню */
   .menu { position: relative; }
   .menu-btn { display: flex; align-items: center; gap: 0.5rem; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(180, 220, 255, 0.25); color: #cfe2ff; padding: 0.55rem 1.1rem; border-radius: 30px; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: all 0.3s ease; }
   .menu-btn:hover { background: rgba(140, 200, 255, 0.15); border-color: rgba(180, 220, 255, 0.5); box-shadow: 0 0 20px rgba(140, 200, 255, 0.2); }
@@ -37,6 +44,7 @@
   .dropdown button.active { background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
   
+  /* ===== ЛЕНТА ===== */
   main { position: relative; z-index: 5; max-width: 820px; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
   .feed-item { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(180, 220, 255, 0.12); border-radius: 16px; padding: 1.8rem; margin-bottom: 1.5rem; backdrop-filter: blur(8px); transition: transform 0.3s ease; display: none; }
   .feed-item.show { display: block; animation: slideIn 0.4s ease; }
@@ -51,27 +59,38 @@
   .tag-event { background: rgba(255, 180, 100, 0.2); color: #ffc888; }
   .tag-apply { background: rgba(53, 200, 110, 0.18); color: #7ce0a4; }
   .placeholder { color: #6a8ab0; font-style: italic; font-size: 0.95rem; }
+  
+  /* Команда */
   .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin-top: 0.5rem; }
   .team-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(180, 220, 255, 0.12); border-radius: 14px; padding: 1.3rem; text-align: center; }
   .team-card:hover { border-color: rgba(140, 200, 255, 0.4); }
   .avatar { width: 58px; height: 58px; border-radius: 50%; margin: 0 auto 0.8rem; background: linear-gradient(135deg, #1e3a5f, #2a4d7a); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: 2px solid rgba(140, 200, 255, 0.3); font-weight: 700; }
   .team-card .role { color: #8ec5ff; font-size: 0.82rem; margin-top: 0.25rem; }
+
+  /* Формы */
   .form-group { margin-bottom: 1.1rem; }
   label { display: block; margin-bottom: 0.4rem; color: #b8cfe8; font-size: 0.9rem; }
   input, select, textarea { width: 100%; padding: 0.75rem 1rem; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(180, 220, 255, 0.2); border-radius: 10px; color: #e6f0ff; font-size: 0.95rem; outline: none; }
   input:focus, textarea:focus { border-color: #6a9bd4; box-shadow: 0 0 15px rgba(140, 200, 255, 0.15); }
   textarea { resize: vertical; min-height: 95px; }
+  select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23b8cfe8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 12px; }
+  select option { background: #132a44; color: #e6f0ff; }
+  
   .btn { background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; border: 1px solid rgba(140, 200, 255, 0.4); padding: 0.75rem 2rem; border-radius: 30px; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: all 0.3s ease; }
   .btn:hover { background: linear-gradient(135deg, #4a7eb5, #3a5d8a); transform: translateY(-1px); }
+
+  /* Новости */
   .news-item { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid rgba(180, 220, 255, 0.08); }
   .news-item:last-child { border-bottom: none; padding-bottom: 0; }
   .news-date { min-width: 80px; color: #6a9bd4; font-size: 0.82rem; font-weight: 600; }
-  footer { position: relative; z-index: 5; text-align: center; padding: 2rem 1rem; color: #5a7a9a; font-size: 0.85rem; border-top: 1px solid rgba(180, 220, 255, 0.08); background: rgba(10, 22, 40, 0.5); }
-  
+
+  /* Правила */
   .rules-list { list-style: none; padding: 0; margin-top: 1rem; counter-reset: rule; }
   .rules-list li { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(180, 220, 255, 0.1); border-radius: 12px; padding: 1rem 1.2rem 1rem 3rem; margin-bottom: 0.8rem; position: relative; color: #b8cfe8; line-height: 1.6; font-size: 0.95rem; counter-increment: rule; }
   .rules-list li::before { content: counter(rule); position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; }
   .rules-list b { color: #8ec5ff; }
+
+  footer { position: relative; z-index: 5; text-align: center; padding: 2rem 1rem; color: #5a7a9a; font-size: 0.85rem; border-top: 1px solid rgba(180, 220, 255, 0.08); background: rgba(10, 22, 40, 0.5); }
 
   @media (max-width: 600px) { 
     .logo { font-size: 1.4rem; } 
@@ -115,6 +134,7 @@
 </header>
 
 <main id="feed">
+  <!-- ИНФОРМАЦИЯ -->
   <div class="feed-item show" data-category="info">
     <span class="tag tag-info">Информация</span>
     <h2>📖 История создания</h2>
@@ -161,6 +181,7 @@
     </ul>
   </div>
 
+  <!-- НОВОСТИ -->
   <div class="feed-item show" data-category="news">
     <span class="tag tag-news">Новости</span>
     <h2>📰 Новости</h2>
@@ -173,6 +194,7 @@
     <div id="eventsList"><p class="placeholder">Загрузка...</p></div>
   </div>
 
+  <!-- ЗАЯВКА В ГОРОД -->
   <div class="feed-item show" data-category="apply">
     <span class="tag tag-apply">Заявки</span>
     <h2>🏙 Заявка в город</h2>
@@ -184,6 +206,7 @@
     </form>
   </div>
 
+  <!-- ЗАЯВКА НА ПРОФЕССИЮ -->
   <div class="feed-item show" data-category="apply">
     <span class="tag tag-apply">Заявки</span>
     <h2>💼 Заявка на профессию</h2>
@@ -192,10 +215,11 @@
       <div class="form-group"><label>VK (ссылка)</label><input type="text" id="job-vk" required></div>
       <div class="form-group"><label>Профессия</label>
         <select id="job-select" required>
+          <option value="intern">Стажёр</option>
+          <option value="builder">Билдер</option>
+          <option value="designer">Дизайнер</option>
           <option value="police">Полиция</option>
-          <option value="medic">Медик</option>
-          <option value="builder">Строитель</option>
-          <option value="other">Другое</option>
+          <option value="supplier">Поставщик</option>
         </select>
       </div>
       <div class="form-group"><label>Почему вы?</label><textarea id="job-about"></textarea></div>
@@ -207,16 +231,11 @@
 <footer>© AnCity — Зимний город ❄ Все права защищены</footer>
 
 <script>
-  // ==========================================
-  // ТВОИ ДАННЫЕ ИЗ SUPABASE
-  // ==========================================
   const SUPABASE_URL = "https://lvcokoxiywgipoooskst.supabase.co/rest/v1/";
   const SUPABASE_KEY = "sb_publishable_02ZSNVt3XbGWUjCazZXwvA_p0n5kJ9E"; 
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  // ==========================================
-  // ЛОГИКА АДМИНКИ (ВХОД)
-  // ==========================================
+  // ЛОГИКА АДМИНКИ
   let loginAttempts = 0;
 
   function toggleAdminPopup(e) {
@@ -237,7 +256,6 @@
 
   function loginAdmin() {
     const pass = document.getElementById('adminPass').value.trim(); 
-    
     if (pass === "AnCity_Winter_2027") {
       localStorage.setItem('ancity_admin_session', 'true');
       window.location.href = 'admin.html';
@@ -257,9 +275,7 @@
     }
   }
 
-  // ==========================================
-  // ОСТАЛЬНАЯ ЛОГИКА
-  // ==========================================
+  // МЕНЮ И ЛЕНТА
   function toggleMenu(e) { e.stopPropagation(); document.getElementById('adminPopup').classList.remove('show'); document.getElementById('dropdown').classList.toggle('open'); }
   document.addEventListener('click', (e) => { if (!document.querySelector('.menu').contains(e.target)) document.getElementById('dropdown').classList.remove('open'); });
   
@@ -275,6 +291,7 @@
   }
   function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
+  // ОТПРАВКА ЗАЯВОК
   async function submitApp(e, type) {
     e.preventDefault();
     let data = { type: type };
@@ -293,6 +310,7 @@
     else { alert('Заявка успешно отправлена!'); e.target.reset(); }
   }
 
+  // ЗАГРУЗКА НОВОСТЕЙ
   async function loadNews() {
     const { data, error } = await supabaseClient.from('posts').select('*').order('created_at', { ascending: false });
     if (error) return console.error(error);
@@ -315,6 +333,7 @@
     `).join('') : '<p class="placeholder">Ивентов пока нет...</p>';
   }
 
+  // СНЕГ
   (function createSnow() {
     const container = document.getElementById('snowContainer');
     const count = window.innerWidth < 600 ? 25 : 70;
