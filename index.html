@@ -296,36 +296,46 @@
 
   async function submitApp(e, type) {
     e.preventDefault();
-    let data = { type: type };
     
     if (type === 'city') {
       const nick = document.getElementById('city-nick').value.trim();
       const vk = document.getElementById('city-vk').value.trim();
+      const about = document.getElementById('city-about').value.trim();
       
-      // 1. Отправляем в общую базу (для истории)
-      await supabaseClient.from('applications').insert([{ type: 'city', nick: nick, vk: vk, about: document.getElementById('city-about').value }]);
-      
-      // 2. СРАЗУ СОЗДАЕМ ПАСПОРТ
+      // 1. Создаем паспорт
       const randomId = 'ANC-' + Math.floor(1000 + Math.random() * 9000);
-      const { error } = await supabaseClient.from('passports').insert([{ 
+      const { error: passError } = await supabaseClient.from('passports').insert([{ 
         citizen_id: randomId, 
         nick: nick, 
         vk: vk, 
         profession: 'Житель' 
       }]);
 
-      if (error) {
-        alert('Ошибка при создании паспорта: ' + error.message);
-      } else {
-        alert('Добро пожаловать в AnCity! Ваш паспорт создан.\nВаш ID: ' + randomId + '\n\n(Сделайте скриншот или запишите ID)');
-        e.target.reset();
+      if (passError) {
+        alert('Ошибка при создании паспорта: ' + passError.message);
+        return; // Прерываем, если не удалось создать паспорт
       }
 
+      // 2. Если паспорт создан, сохраняем в общую базу заявок (для истории)
+      await supabaseClient.from('applications').insert([{ 
+        type: 'city', 
+        nick: nick, 
+        vk: vk, 
+        about: about 
+      }]);
+
+      alert('Добро пожаловать в AnCity! Ваш паспорт создан.\nВаш ID: ' + randomId + '\n\n(Сделайте скриншот или запишите ID)');
+      e.target.reset();
+      
     } else {
-      data.nick = document.getElementById('job-nick').value;
-      data.vk = document.getElementById('job-vk').value;
-      data.prof = document.getElementById('job-select').value;
-      data.about = document.getElementById('job-about').value;
+      // Заявка на профессию
+      const data = {
+        type: 'job',
+        nick: document.getElementById('job-nick').value.trim(),
+        vk: document.getElementById('job-vk').value.trim(),
+        prof: document.getElementById('job-select').value,
+        about: document.getElementById('job-about').value.trim()
+      };
       
       const { error } = await supabaseClient.from('applications').insert([data]);
       if (error) alert('Ошибка отправки: ' + error.message);
