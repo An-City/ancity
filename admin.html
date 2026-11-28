@@ -1,11 +1,10 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AnCity — Панель управления</title>
 <style>
-  /* ... Оставляем прежние стили для админки ... */
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
   body { background: #0a1628; color: #e6f0ff; min-height: 100vh; display: flex; justify-content: center; padding: 2rem 1rem; }
   #adminPanel { display: none; width: 100%; max-width: 900px; }
@@ -32,7 +31,6 @@
 </head>
 <body>
 
-<!-- Если пользователь не авторизован, этот блок не покажется -->
 <div id="adminPanel">
   <div class="header">
     <h1>⚙️ Управление AnCity</h1>
@@ -67,11 +65,11 @@
   // ==========================================
   // ВСТАВЬ СВОИ ДАННЫЕ ИЗ SUPABASE СЮДА:
   // ==========================================
-  const SUPABASE_URL = "https://lvcokoxiywgipoooskst.supabase.co/rest/v1/"; 
-  const SUPABASE_KEY = "sb_publishable_02ZSNVt3XbGWUjCazZXwvA_p0n5kJ9E";
+  const SUPABASE_URL = "ТВОЙ_PROJECT_URL"; 
+  const SUPABASE_KEY = "ТВОЙ_ANON_KEY"; 
   const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  // Проверка: если не залогинен — на главную
+  // ПРОВЕРКА: Если не залогинен — на главную
   if (localStorage.getItem('ancity_admin_session') !== 'true') {
     window.location.href = 'index.html';
   } else {
