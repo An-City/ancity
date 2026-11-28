@@ -99,7 +99,6 @@
   const SUPABASE_KEY = "sb_publishable_02ZSNVt3XbGWUjCazZXwvA_p0n5kJ9E"; 
   const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  // Поиск по нику или ID
   async function findPassport() {
     const searchStr = document.getElementById('searchInput').value.trim();
     const errMsg = document.getElementById('errorMsg');
@@ -137,20 +136,27 @@
     document.getElementById('resDate').textContent = new Date(data.join_date).toLocaleDateString();
   }
 
-  // Загрузка каталога через нативный fetch (самый стабильный способ)
   async function loadCatalog() {
     const catalogDiv = document.getElementById('catalogList');
     
+    // Таймаут: если за 5 секунд не загрузилось — показываем ошибку
+    const timeout = new Promise((_, reject) => 
+      setTimeout(() => reject(new Error("Превышено время ожидания (база не отвечает)")), 5000)
+    );
+
     try {
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/passports?select=nick,profession&order=join_date.desc`, {
+      const fetchPromise = fetch(`${SUPABASE_URL}/rest/v1/passports?select=nick,profession&order=join_date.desc`, {
         headers: {
           'apikey': SUPABASE_KEY,
           'Authorization': `Bearer ${SUPABASE_KEY}`
         }
       });
 
+      // Ждем либо ответ базы, либо таймаут
+      const response = await Promise.race([fetchPromise, timeout]);
+
       if (!response.ok) {
-        throw new Error(`Ошибка HTTP: ${response.status}`);
+        throw new Error(`Ошибка HTTP: ${response.status} (возможно, нет прав на чтение)`);
       }
 
       const data = await response.json();
@@ -169,8 +175,7 @@
       
     } catch (e) {
       catalogDiv.innerHTML = `<div style="color: #ff6b6b; background: rgba(255,0,0,0.1); padding: 10px; border-radius: 8px; grid-column: 1 / -1;">
-        <b>Ошибка загрузки:</b><br>${e.message}<br><br>
-        <i>Проверь настройки RLS в Supabase.</i>
+        <b>Ошибка загрузки:</b><br>${e.message}
       </div>`;
     }
   }
