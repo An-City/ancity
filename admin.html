@@ -8,22 +8,16 @@
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
   body { background: #0a1628; color: #e6f0ff; min-height: 100vh; padding: 1rem; }
   .container { max-width: 800px; margin: 0 auto; }
-  
-  /* Шапка */
   .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 12px; flex-wrap: wrap; gap: 10px;}
   .header h1 { color: #ff8a8a; font-size: 1.2rem; }
-  
-  /* Кнопки */
   .btn-nav { background: #3a6ea5; border: none; color: #fff; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-block; font-size: 0.9rem;}
   .btn-logout { background: transparent; border: 1px solid #ff4757; color: #ff4757; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem;}
 
-  /* Кнопки навигации */
   .nav-buttons { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
   .nav-buttons button { flex: 1; background: rgba(255, 255, 255, 0.1); border: none; color: #fff; padding: 0.8rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
   .nav-buttons button:hover { background: rgba(255, 255, 255, 0.2); }
   .nav-buttons button.active { background: #3a6ea5; font-weight: bold; }
 
-  /* Контент */
   .tab-content { display: none; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(180, 220, 255, 0.1); padding: 1.5rem; border-radius: 16px; }
   .tab-content.active { display: block; }
   
@@ -31,18 +25,16 @@
   label { display: block; margin-bottom: 0.4rem; color: #b8cfe8; font-size: 0.9rem; }
   input, textarea, select { width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.2); border: 1px solid #2a4d7a; border-radius: 8px; color: #fff; font-size: 0.95rem; outline: none; }
   textarea { resize: vertical; min-height: 100px; }
-  .btn-submit { background: #3a6ea5; color: #fff; border: none; padding: 0.8rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; font-size: 1rem; }
+  .btn-submit { background: #3a6ea5; color: #fff; border: none; padding: 0.8rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; font-size: 1rem; margin-bottom: 1rem;}
   .btn-submit:hover { background: #4a7eb5; }
 
-  /* Заявки */
   .app-card { background: rgba(0,0,0,0.2); border-left: 3px solid #3a6ea5; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
   .app-card p { margin-bottom: 0.3rem; font-size: 0.9rem; }
   .app-card .vk { color: #8ec5ff; font-weight: bold; }
   .app-card .date { color: #6a8ab0; font-size: 0.8rem; }
   .empty-msg { color: #6a8ab0; font-style: italic; }
 
-  /* Ошибки */
-  #globalError { display: none; background: rgba(255, 71, 87, 0.2); border: 1px solid #ff4757; color: #ffb3b3; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+  #globalError { display: none; background: rgba(255, 71, 87, 0.2); border: 1px solid #ff4757; color: #ffb3b3; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; word-break: break-all; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -67,11 +59,11 @@
 
   <!-- Вкладка: Заявки -->
   <div class="tab-content active" id="tab-apps">
+    <button class="btn-submit" onclick="loadApps()" style="background: #ff9800; margin-bottom: 1.5rem;">🔄 Обновить заявки</button>
     <h3>🏙 Заявки в город</h3>
-    <div id="cityAppsList"><p class="empty-msg">Загрузка...</p></div>
-    
+    <div id="cityAppsList"><p class="empty-msg">Нажмите кнопку выше, чтобы загрузить.</p></div>
     <h3 style="margin-top:1.5rem;">💼 Заявки на профессии</h3>
-    <div id="jobAppsList"><p class="empty-msg">Загрузка...</p></div>
+    <div id="jobAppsList"><p class="empty-msg">Нажмите кнопку выше, чтобы загрузить.</p></div>
   </div>
 
   <!-- Вкладка: Новости -->
@@ -94,19 +86,26 @@
 <script>
   const SUPABASE_URL = "https://lvcokoxiywgipoooskst.supabase.co"; 
   const SUPABASE_KEY = "sb_publishable_02ZSNVt3XbGWUjCazZXwvA_p0n5kJ9E"; 
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  let supabaseClient;
 
-  // Проверка входа
+  try {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  } catch (e) {
+    showError("Ошибка подключения к Supabase: " + e.message);
+  }
+
   if (localStorage.getItem('ancity_admin_session') !== 'true') {
     window.location.href = 'index.html';
-  } else {
-    loadApps();
   }
 
   function showError(msg) {
     const err = document.getElementById('globalError');
-    err.style.display = 'block';
-    err.innerHTML = "<b>Ошибка базы:</b> " + msg;
+    if (err) {
+      err.style.display = 'block';
+      err.innerHTML = "<b>Ошибка:</b> " + msg;
+    } else {
+      alert(msg);
+    }
   }
 
   function logout() {
@@ -114,7 +113,6 @@
     window.location.href = 'index.html';
   }
 
-  // Переключение вкладок
   function switchTab(id, btn) {
     document.querySelectorAll('.nav-buttons button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -122,52 +120,63 @@
     document.getElementById('tab-' + id).classList.add('active');
   }
 
-  // Загрузка заявок
+  // Загрузка заявок (вызывается по кнопке)
   async function loadApps() {
-    const { data: cityApps, error: errCity } = await supabase.from('applications').select('*').eq('type', 'city').order('created_at', { ascending: false });
-    const { data: jobApps, error: errJob } = await supabase.from('applications').select('*').eq('type', 'job').order('created_at', { ascending: false });
+    document.getElementById('cityAppsList').innerHTML = '<p class="empty-msg">Загрузка...</p>';
+    document.getElementById('jobAppsList').innerHTML = '<p class="empty-msg">Загрузка...</p>';
 
-    if (errCity || errJob) {
-      showError("Не удалось загрузить заявки. Ошибка: " + (errCity?.message || errJob?.message));
-      return;
+    try {
+      const { data: cityApps, error: errCity } = await supabaseClient.from('applications').select('*').eq('type', 'city').order('created_at', { ascending: false });
+      const { data: jobApps, error: errJob } = await supabaseClient.from('applications').select('*').eq('type', 'job').order('created_at', { ascending: false });
+
+      if (errCity || errJob) {
+        showError("Ошибка загрузки: " + (errCity?.message || errJob?.message));
+        return;
+      }
+
+      document.getElementById('cityAppsList').innerHTML = cityApps && cityApps.length ? cityApps.map(a => `
+        <div class="app-card">
+          <p><strong>Ник:</strong> ${a.nick}</p>
+          <p><strong>VK:</strong> <span class="vk">${a.vk}</span></p>
+          <p><strong>О себе:</strong> ${a.about || '-'}</p>
+          <p class="date">${new Date(a.created_at).toLocaleString()}</p>
+        </div>
+      `).join('') : '<p class="empty-msg">Заявок в город нет.</p>';
+
+      document.getElementById('jobAppsList').innerHTML = jobApps && jobApps.length ? jobApps.map(a => `
+        <div class="app-card">
+          <p><strong>Ник:</strong> ${a.nick}</p>
+          <p><strong>VK:</strong> <span class="vk">${a.vk}</span></p>
+          <p><strong>Профессия:</strong> ${a.prof}</p>
+          <p><strong>Почему вы:</strong> ${a.about || '-'}</p>
+          <p class="date">${new Date(a.created_at).toLocaleString()}</p>
+        </div>
+      `).join('') : '<p class="empty-msg">Заявок на профессии нет.</p>';
+      
+      // Скрываем ошибку, если всё ок
+      document.getElementById('globalError').style.display = 'none';
+
+    } catch (e) {
+      showError("Критическая ошибка скрипта: " + e.message);
     }
-
-    document.getElementById('cityAppsList').innerHTML = cityApps && cityApps.length ? cityApps.map(a => `
-      <div class="app-card">
-        <p><strong>Ник:</strong> ${a.nick}</p>
-        <p><strong>VK:</strong> <span class="vk">${a.vk}</span></p>
-        <p><strong>О себе:</strong> ${a.about || '-'}</p>
-        <p class="date">${new Date(a.created_at).toLocaleString()}</p>
-      </div>
-    `).join('') : '<p class="empty-msg">Заявок в город нет.</p>';
-
-    document.getElementById('jobAppsList').innerHTML = jobApps && jobApps.length ? jobApps.map(a => `
-      <div class="app-card">
-        <p><strong>Ник:</strong> ${a.nick}</p>
-        <p><strong>VK:</strong> <span class="vk">${a.vk}</span></p>
-        <p><strong>Профессия:</strong> ${a.prof}</p>
-        <p><strong>Почему вы:</strong> ${a.about || '-'}</p>
-        <p class="date">${new Date(a.created_at).toLocaleString()}</p>
-      </div>
-    `).join('') : '<p class="empty-msg">Заявок на профессии нет.</p>';
   }
 
-  // Публикация новостей и ивентов
+  // Публикация
   async function publish(type) {
     let title, text;
     if (type === 'news') {
       title = document.getElementById('newsTitle').value;
       text = document.getElementById('newsText').value;
       if (!title || !text) return alert('Заполните все поля!');
-      const { error } = await supabase.from('posts').insert([{ type: 'news', title, text }]);
-      if (error) return showError("Ошибка публикации: " + error.message);
+      const { error } = await supabaseClient.from('posts').insert([{ type: 'news', title, text }]);
+      if (error) return showError("Ошибка базы: " + error.message);
       document.getElementById('newsTitle').value = ''; document.getElementById('newsText').value = '';
     } else {
       title = document.getElementById('eventTitle').value;
       text = document.getElementById('eventText').value;
       if (!title || !text) return alert('Заполните все поля!');
-      const { error } = await supabase.from('posts').insert([{ type: 'event', title, text }]);
-      if (error) return showError("Ошибка публикации: " + error.message);
+      const { error } = await supabaseClient.from('posts').insert([{ type: 'event', title, text }]);
+      if (error) return showError("Ошибка базы: " + error.message);
       document.getElementById('eventTitle').value = ''; document.getElementById('eventText').value = '';
     }
     alert('Успешно опубликовано!');
