@@ -16,22 +16,27 @@
   @keyframes sway { 0%, 100% { margin-left: 0; } 50% { margin-left: 40px; } }
   
   /* ===== ШАПКА ===== */
-  header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1.5rem; background: rgba(10, 22, 40, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(180, 220, 255, 0.15); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3); }
+  header { position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; gap: 10px; padding: 0.8rem 1.5rem; background: rgba(10, 22, 40, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(180, 220, 255, 0.15); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3); }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; width: 100%; }
   .logo { font-size: 1.8rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; background: linear-gradient(135deg, #8ec5ff, #e0f0ff, #6a9bd4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; filter: drop-shadow(0 0 15px rgba(140, 200, 255, 0.4)); cursor: pointer; }
   
+  /* Большие кнопки навигации */
+  .top-nav { display: flex; gap: 8px; width: 100%; overflow-x: auto; padding-bottom: 5px; }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .top-nav button { flex: 1; padding: 0.6rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #cfe2ff; border-radius: 10px; cursor: pointer; white-space: nowrap; font-size: 0.9rem; transition: 0.2s; }
+  .top-nav button:hover, .top-nav button.active { background: #3a6ea5; color: #fff; border-color: #3a6ea5; }
+
   /* === МИНИ-ВХОД В АДМИНКУ === */
   .admin-mini-btn { display: flex; align-items: center; gap: 0.5rem; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(180, 220, 255, 0.15); color: #8ec5ff; padding: 0.4rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.3s ease; }
   .admin-mini-btn:hover { background: rgba(140, 200, 255, 0.15); border-color: rgba(180, 220, 255, 0.5); box-shadow: 0 0 15px rgba(140, 200, 255, 0.2); }
-  .admin-mini-btn.active { background: #ff4757; color: #fff; border-color: #ff4757; }
 
   /* Форма входа */
-  .admin-login-popup { display: none; position: absolute; right: 1.5rem; top: 4rem; background: rgba(14, 28, 48, 0.98); border: 1px solid rgba(180, 220, 255, 0.3); border-radius: 12px; padding: 1.2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.8); z-index: 100; flex-direction: column; gap: 0.8rem; width: 260px; }
+  .admin-login-popup { display: none; position: absolute; right: 1.5rem; top: 6rem; background: rgba(14, 28, 48, 0.98); border: 1px solid rgba(180, 220, 255, 0.3); border-radius: 12px; padding: 1.2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.8); z-index: 100; flex-direction: column; gap: 0.8rem; width: 260px; }
   .admin-login-popup.show { display: flex; }
   .admin-login-popup input { padding: 0.7rem; background: rgba(0,0,0,0.3); border: 1px solid #3a6ea5; border-radius: 8px; color: #fff; width: 100%; font-size: 1rem; }
   .admin-login-popup button { padding: 0.7rem; background: #3a6ea5; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; }
   .admin-login-popup .error-text { color: #ff6b6b; font-size: 0.8rem; display: none; }
 
-  /* Меню */
   .menu { position: relative; }
   .menu-btn { display: flex; align-items: center; gap: 0.5rem; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(180, 220, 255, 0.25); color: #cfe2ff; padding: 0.55rem 1.1rem; border-radius: 30px; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: all 0.3s ease; }
   .menu-btn:hover { background: rgba(140, 200, 255, 0.15); border-color: rgba(180, 220, 255, 0.5); box-shadow: 0 0 20px rgba(140, 200, 255, 0.2); }
@@ -98,6 +103,7 @@
     .feed-item { padding: 1.2rem; } 
     .feed-item h2 { font-size: 1.25rem; }
     .admin-login-popup { right: 1rem; width: calc(100vw - 2rem); }
+    .top-nav button { padding: 0.5rem; font-size: 0.8rem; }
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -107,22 +113,32 @@
 <div class="snow-container" id="snowContainer"></div>
 
 <header>
-  <div class="logo" onclick="scrollToTop()">AnCity</div>
-  
-  <div style="display: flex; gap: 10px; align-items: center;">
-    <button class="admin-mini-btn" id="adminBtn" onclick="toggleAdminPopup(event)">
-      🔑 <span>Админ</span>
-    </button>
+  <div class="top-bar">
+    <div class="logo" onclick="scrollToTop()">AnCity</div>
     
-    <div class="menu">
-      <button class="menu-btn" id="menuBtn" onclick="toggleMenu(event)"><span class="bars"><span></span><span></span><span></span></span> Меню</button>
-      <div class="dropdown" id="dropdown">
-        <button class="active" onclick="filterFeed('all', this)">🏠 Всё (лента)</button>
-        <button onclick="filterFeed('info', this)">🏛️ Информация</button>
-        <button onclick="filterFeed('news', this)">📰 Новости и ивенты</button>
-        <button onclick="filterFeed('apply', this)">📝 Подача заявок</button>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <button class="admin-mini-btn" id="adminBtn" onclick="toggleAdminPopup(event)">
+        🔑 <span>Админ</span>
+      </button>
+      
+      <div class="menu">
+        <button class="menu-btn" id="menuBtn" onclick="toggleMenu(event)"><span class="bars"><span></span><span></span><span></span></span> Меню</button>
+        <div class="dropdown" id="dropdown">
+          <button class="active" onclick="filterFeed('all', this, 'btn-all')">🏠 Всё (лента)</button>
+          <button onclick="filterFeed('info', this, 'btn-info')">🏛️ Информация</button>
+          <button onclick="filterFeed('news', this, 'btn-news')">📰 Новости и ивенты</button>
+          <button onclick="filterFeed('apply', this, 'btn-apply')">📝 Подача заявок</button>
+        </div>
       </div>
     </div>
+  </div>
+
+  <!-- Большие кнопки под шапкой -->
+  <div class="top-nav">
+    <button id="btn-all" class="active" onclick="filterFeed('all', document.querySelector('.dropdown button:nth-child(1)'), 'btn-all')">🏠 Все</button>
+    <button id="btn-info" onclick="filterFeed('info', document.querySelector('.dropdown button:nth-child(2)'), 'btn-info')">🏛 Инфо</button>
+    <button id="btn-news" onclick="filterFeed('news', document.querySelector('.dropdown button:nth-child(3)'), 'btn-news')">📰 Новости</button>
+    <button id="btn-apply" onclick="filterFeed('apply', document.querySelector('.dropdown button:nth-child(4)'), 'btn-apply')">📝 Заявки</button>
   </div>
 
   <div class="admin-login-popup" id="adminPopup">
@@ -231,7 +247,7 @@
 <footer>© AnCity — Зимний город ❄ Все права защищены</footer>
 
 <script>
-  const SUPABASE_URL = "https://lvcokoxiywgipoooskst.supabase.co";
+  const SUPABASE_URL = "https://lvcokoxiywgipoooskst.supabase.co"; 
   const SUPABASE_KEY = "sb_publishable_02ZSNVt3XbGWUjCazZXwvA_p0n5kJ9E"; 
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -279,19 +295,26 @@
   function toggleMenu(e) { e.stopPropagation(); document.getElementById('adminPopup').classList.remove('show'); document.getElementById('dropdown').classList.toggle('open'); }
   document.addEventListener('click', (e) => { if (!document.querySelector('.menu').contains(e.target)) document.getElementById('dropdown').classList.remove('open'); });
   
-  function filterFeed(category, btn) {
+  // Функция фильтрации обновляет и меню, и большие кнопки
+  function filterFeed(category, menuBtn, topBtnId) {
     document.querySelectorAll('.feed-item').forEach(item => {
       if (category === 'all' || item.dataset.category === category) item.classList.add('show');
       else item.classList.remove('show');
     });
+
+    // Сброс активных классов
     document.querySelectorAll('.dropdown button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    document.querySelectorAll('.top-nav button').forEach(b => b.classList.remove('active'));
+
+    // Установка активных классов
+    if (menuBtn) menuBtn.classList.add('active');
+    if (topBtnId) document.getElementById(topBtnId).classList.add('active');
+
     document.getElementById('dropdown').classList.remove('open');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
-  // ОТПРАВКА ЗАЯВОК
   async function submitApp(e, type) {
     e.preventDefault();
     let data = { type: type };
@@ -310,7 +333,6 @@
     else { alert('Заявка успешно отправлена!'); e.target.reset(); }
   }
 
-  // ЗАГРУЗКА НОВОСТЕЙ
   async function loadNews() {
     const { data, error } = await supabaseClient.from('posts').select('*').order('created_at', { ascending: false });
     if (error) return console.error(error);
@@ -333,7 +355,6 @@
     `).join('') : '<p class="placeholder">Ивентов пока нет...</p>';
   }
 
-  // СНЕГ
   (function createSnow() {
     const container = document.getElementById('snowContainer');
     const count = window.innerWidth < 600 ? 25 : 70;
