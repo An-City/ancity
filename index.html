@@ -391,4 +391,94 @@
       const about = document.getElementById('city-about').value.trim();
       
       const randomId = 'ANC-' + Math.floor(1000 + Math.random() * 9000);
-      const { error: passError } = await supabaseClient.from('passports').insert([{ citizen_id:
+      const { error: passError } = await supabaseClient.from('passports').insert([{ citizen_id: randomId, nick: nick, vk: vk, profession: 'Житель' }]);
+
+      if (passError) {
+        alert('Ошибка при создании паспорта: ' + passError.message);
+        return;
+      }
+
+      await supabaseClient.from('applications').insert([{ type: 'city', nick: nick, vk: vk, about: about }]);
+      launchFireworks();
+      
+      setTimeout(() => {
+        alert('Добро пожаловать в AnCity! Ваш паспорт создан.\nВаш ID: ' + randomId + '\n\n(Сделайте скриншот или запишите ID)');
+      }, 500);
+      
+      e.target.reset();
+      
+    } else {
+      const data = {
+        type: 'job',
+        nick: document.getElementById('job-nick').value.trim(),
+        vk: document.getElementById('job-vk').value.trim(),
+        prof: document.getElementById('job-select').value,
+        about: document.getElementById('job-about').value.trim()
+      };
+      
+      const { error } = await supabaseClient.from('applications').insert([data]);
+      if (error) alert('Ошибка отправки: ' + error.message);
+      else { 
+        launchFireworks();
+        setTimeout(() => { alert('Заявка на профессию отправлена! Ожидайте рассмотрения.'); }, 500);
+        e.target.reset(); 
+      }
+    }
+  }
+
+  async function loadNews() {
+    const { data, error } = await supabaseClient.from('posts').select('*').order('created_at', { ascending: false });
+    if (error) return console.error(error);
+    
+    const news = data.filter(p => p.type === 'news');
+    const events = data.filter(p => p.type === 'event');
+    
+    document.getElementById('newsList').innerHTML = news.length ? news.map(n => `
+      <div class="news-item">
+        <div class="news-date">${new Date(n.created_at).toLocaleDateString()}</div>
+        <div><strong>${n.title}</strong><p>${n.text}</p></div>
+      </div>
+    `).join('') : '<p class="placeholder">Новостей пока нет...</p>';
+    
+    document.getElementById('eventsList').innerHTML = events.length ? events.map(e => `
+      <div class="news-item">
+        <div class="news-date">${new Date(e.created_at).toLocaleDateString()}</div>
+        <div><strong>${e.title}</strong><p>${e.text}</p></div>
+      </div>
+    `).join('') : '<p class="placeholder">Ивентов пока нет...</p>';
+  }
+
+  (function createSnow() {
+    const container = document.getElementById('snowContainer');
+    const count = window.innerWidth < 600 ? 25 : 70;
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      if (Math.random() > 0.5) {
+        const chars = ['❄', '❅', '❆', '✻', '✼'];
+        flake.textContent = chars[Math.floor(Math.random() * chars.length)];
+        flake.style.fontSize = (0.5 + Math.random() * 1.1) + 'rem';
+      } else {
+        flake.classList.add('dot');
+        const size = 2 + Math.random() * 4;
+        flake.style.width = size + 'px'; flake.style.height = size + 'px';
+      }
+      flake.style.left = Math.random() * 100 + 'vw';
+      flake.style.opacity = 0.4 + Math.random() * 0.6;
+      const swayDuration = 3 + Math.random() * 4;
+      flake.style.animationName = 'fall, sway';
+      flake.style.animationDuration = (7 + Math.random() * 10) + 's, ' + swayDuration + 's';
+      flake.style.animationTimingFunction = 'linear, ease-in-out';
+      flake.style.animationIterationCount = 'infinite, infinite';
+      flake.style.animationDelay = (Math.random() * 10) + 's, 0s';
+      container.appendChild(flake);
+    }
+  })();
+
+  window.onload = () => {
+    loadNews();
+    setInterval(loadNews, 10000); 
+  };
+</script>
+</body>
+</html>
