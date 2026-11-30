@@ -8,12 +8,50 @@
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
   body { background: linear-gradient(180deg, #0a1628 0%, #0f2137 40%, #132a44 100%); color: #e6f0ff; min-height: 100vh; overflow-x: hidden; }
   
+  /* ===== СНЕГ ===== */
   .snow-container { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
   .snowflake { position: absolute; top: -20px; color: #e0f0ff; user-select: none; pointer-events: none; animation: fall linear infinite; will-change: transform, opacity; }
   .snowflake.dot { border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(200,230,255,0.8); }
   @keyframes fall { 0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; } 10% { opacity: 0.9; } 90% { opacity: 0.9; } 100% { transform: translateY(105vh) translateX(30px) rotate(360deg); opacity: 0; } }
   @keyframes sway { 0%, 100% { margin-left: 0; } 50% { margin-left: 40px; } }
-  
+
+  /* ===== САНИ С ОЛЕНЯМИ ===== */
+  .santa-sleigh {
+    position: fixed; top: 15%; left: -200px; font-size: 3rem; pointer-events: none; z-index: 2;
+    animation: flySleigh 25s linear infinite; filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.4));
+  }
+  @keyframes flySleigh {
+    0% { transform: translateX(-200px) translateY(0px) rotate(-5deg); opacity: 0; }
+    5% { opacity: 1; }
+    50% { transform: translateX(50vw) translateY(-30px) rotate(5deg); }
+    95% { opacity: 1; }
+    100% { transform: translateX(110vw) translateY(0px) rotate(-5deg); opacity: 0; }
+  }
+
+  /* ===== ГИРЛЯНДА ===== */
+  .garland {
+    position: fixed; top: 0; left: 0; width: 100%; height: 30px; display: flex; justify-content: space-around; z-index: 10; pointer-events: none;
+  }
+  .light {
+    width: 10px; height: 15px; border-radius: 5px; margin-top: 10px;
+    box-shadow: 0 0 15px currentColor; animation: blink 2s infinite alternate;
+  }
+  .light:nth-child(even) { animation-duration: 2.5s; margin-top: 15px; }
+  .light:nth-child(3n) { animation-duration: 1.5s; margin-top: 5px; }
+  @keyframes blink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.8); }
+  }
+
+  /* ===== САЛЮТ ===== */
+  #confetti-container { position: fixed; inset: 0; pointer-events: none; z-index: 999; overflow: hidden; display: none; }
+  .confetti { position: absolute; width: 10px; height: 10px; border-radius: 2px; opacity: 0; }
+  @keyframes firework {
+    0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== ОСТАЛЬНОЕ (ШАПКА И ЛЕНТА) ===== */
   header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1.5rem; background: rgba(10, 22, 40, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(180, 220, 255, 0.15); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3); }
   .logo { font-size: 1.8rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; background: linear-gradient(135deg, #8ec5ff, #e0f0ff, #6a9bd4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; filter: drop-shadow(0 0 15px rgba(140, 200, 255, 0.4)); cursor: pointer; }
   
@@ -94,13 +132,18 @@
     .feed-item { padding: 1.2rem; } 
     .feed-item h2 { font-size: 1.25rem; }
     .admin-login-popup { right: 1rem; width: calc(100vw - 2rem); }
+    .santa-sleigh { font-size: 2rem; }
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
+<!-- Анимации фона -->
 <div class="snow-container" id="snowContainer"></div>
+<div class="santa-sleigh">🎅🛷🦌</div>
+<div class="garland" id="garland"></div>
+<div id="confetti-container"></div>
 
 <header>
   <div class="logo" onclick="scrollToTop()">AnCity</div>
@@ -217,6 +260,8 @@
           <option value="designer">Дизайнер</option>
           <option value="police">Полиция</option>
           <option value="supplier">Поставщик</option>
+          <option value="worker">Работник AnCity</option>
+          <option value="worker_plus">Работник AnCity+</option>
         </select>
       </div>
       <div class="form-group"><label>Почему вы?</label><textarea id="job-about"></textarea></div>
@@ -242,6 +287,49 @@
 
   let loginAttempts = 0;
 
+  // ===== 1. АНИМАЦИЯ САЛЮТА =====
+  function launchFireworks() {
+    const container = document.getElementById('confetti-container');
+    container.style.display = 'block';
+    const colors = ['#ff4757', '#35c86e', '#8ec5ff', '#ffc888', '#ffffff'];
+    
+    for (let i = 0; i < 50; i++) {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+      confetti.style.left = '50%';
+      confetti.style.top = '50%';
+      
+      const tx = (Math.random() - 0.5) * 600 + 'px';
+      const ty = (Math.random() - 0.5) * 600 + 'px';
+      confetti.style.setProperty('--tx', tx);
+      confetti.style.setProperty('--ty', ty);
+      
+      const duration = 1 + Math.random() * 1.5;
+      confetti.style.animation = `firework ${duration}s ease-out forwards`;
+      container.appendChild(confetti);
+      
+      setTimeout(() => confetti.remove(), duration * 1000);
+    }
+    
+    setTimeout(() => { container.style.display = 'none'; }, 2500);
+  }
+
+  // ===== 2. ГИРЛЯНДА =====
+  function createGarland() {
+    const garland = document.getElementById('garland');
+    const colors = ['#ff4757', '#35c86e', '#8ec5ff', '#ffc888', '#ffffff'];
+    for (let i = 0; i < 20; i++) {
+      const light = document.createElement('div');
+      light.className = 'light';
+      light.style.background = colors[i % colors.length];
+      light.style.color = colors[i % colors.length];
+      garland.appendChild(light);
+    }
+  }
+  createGarland();
+
+  // ===== ЛОГИКА САЙТА =====
   function toggleAdminPopup(e) {
     e.stopPropagation();
     if (localStorage.getItem('ancity_admin_session') === 'true') {
@@ -302,100 +390,5 @@
       const vk = document.getElementById('city-vk').value.trim();
       const about = document.getElementById('city-about').value.trim();
       
-      // 1. Создаем паспорт
       const randomId = 'ANC-' + Math.floor(1000 + Math.random() * 9000);
-      const { error: passError } = await supabaseClient.from('passports').insert([{ 
-        citizen_id: randomId, 
-        nick: nick, 
-        vk: vk, 
-        profession: 'Житель' 
-      }]);
-
-      if (passError) {
-        alert('Ошибка при создании паспорта: ' + passError.message);
-        return; // Прерываем, если не удалось создать паспорт
-      }
-
-      // 2. Если паспорт создан, сохраняем в общую базу заявок (для истории)
-      await supabaseClient.from('applications').insert([{ 
-        type: 'city', 
-        nick: nick, 
-        vk: vk, 
-        about: about 
-      }]);
-
-      alert('Добро пожаловать в AnCity! Ваш паспорт создан.\nВаш ID: ' + randomId + '\n\n(Сделайте скриншот или запишите ID)');
-      e.target.reset();
-      
-    } else {
-      // Заявка на профессию
-      const data = {
-        type: 'job',
-        nick: document.getElementById('job-nick').value.trim(),
-        vk: document.getElementById('job-vk').value.trim(),
-        prof: document.getElementById('job-select').value,
-        about: document.getElementById('job-about').value.trim()
-      };
-      
-      const { error } = await supabaseClient.from('applications').insert([data]);
-      if (error) alert('Ошибка отправки: ' + error.message);
-      else { alert('Заявка на профессию отправлена! Ожидайте рассмотрения.'); e.target.reset(); }
-    }
-  }
-
-  async function loadNews() {
-    const { data, error } = await supabaseClient.from('posts').select('*').order('created_at', { ascending: false });
-    if (error) return console.error(error);
-    
-    const news = data.filter(p => p.type === 'news');
-    const events = data.filter(p => p.type === 'event');
-    
-    document.getElementById('newsList').innerHTML = news.length ? news.map(n => `
-      <div class="news-item">
-        <div class="news-date">${new Date(n.created_at).toLocaleDateString()}</div>
-        <div><strong>${n.title}</strong><p>${n.text}</p></div>
-      </div>
-    `).join('') : '<p class="placeholder">Новостей пока нет...</p>';
-    
-    document.getElementById('eventsList').innerHTML = events.length ? events.map(e => `
-      <div class="news-item">
-        <div class="news-date">${new Date(e.created_at).toLocaleDateString()}</div>
-        <div><strong>${e.title}</strong><p>${e.text}</p></div>
-      </div>
-    `).join('') : '<p class="placeholder">Ивентов пока нет...</p>';
-  }
-
-  (function createSnow() {
-    const container = document.getElementById('snowContainer');
-    const count = window.innerWidth < 600 ? 25 : 70;
-    for (let i = 0; i < count; i++) {
-      const flake = document.createElement('div');
-      flake.className = 'snowflake';
-      if (Math.random() > 0.5) {
-        const chars = ['❄', '❅', '❆', '✻', '✼'];
-        flake.textContent = chars[Math.floor(Math.random() * chars.length)];
-        flake.style.fontSize = (0.5 + Math.random() * 1.1) + 'rem';
-      } else {
-        flake.classList.add('dot');
-        const size = 2 + Math.random() * 4;
-        flake.style.width = size + 'px'; flake.style.height = size + 'px';
-      }
-      flake.style.left = Math.random() * 100 + 'vw';
-      flake.style.opacity = 0.4 + Math.random() * 0.6;
-      const swayDuration = 3 + Math.random() * 4;
-      flake.style.animationName = 'fall, sway';
-      flake.style.animationDuration = (7 + Math.random() * 10) + 's, ' + swayDuration + 's';
-      flake.style.animationTimingFunction = 'linear, ease-in-out';
-      flake.style.animationIterationCount = 'infinite, infinite';
-      flake.style.animationDelay = (Math.random() * 10) + 's, 0s';
-      container.appendChild(flake);
-    }
-  })();
-
-  window.onload = () => {
-    loadNews();
-    setInterval(loadNews, 10000); 
-  };
-</script>
-</body>
-</html>
+      const { error: passError } = await supabaseClient.from('passports').insert([{ citizen_id:
