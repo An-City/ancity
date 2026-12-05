@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -117,7 +117,6 @@
   .rules-list li::before { content: counter(rule); position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; }
   .rules-list b { color: #8ec5ff; }
 
-  /* Стили для нового таймлайна */
   .timeline { border-left: 2px solid rgba(140,200,255,0.35); padding-left: 1.3rem; margin-top: 0.5rem; }
   .tl-item { position: relative; margin-bottom: 1.3rem; }
   .tl-item:last-child { margin-bottom: 0; }
@@ -190,45 +189,37 @@
         <div class="tl-date">19 июля 2025 — Основание</div>
         <p>Проект стартовал на 8 порту сервера Anmine. Основатели: <strong>KoMoK13579</strong> и <strong>VOID NETHER KING</strong>. Началось всё с простого магазина, который перерос в масштабный город.</p>
       </div>
-
       <div class="tl-item">
         <div class="tl-date">Первый кризис</div>
-        <p>Блокировка аккаунта Komok5000 за читы (ложное обвинение). Создан новый аккаунт: <strong>KoMoK13579</strong>. Для развития куплены привилегии (расширение региона, сохранения).</p>
+        <p>Блокировка аккаунта Komok5000 за читы (ложное обвинение). Создан новый аккаунт: <strong>KoMoK13579</strong>. Для развития куплены привилегии.</p>
       </div>
-
       <div class="tl-item">
         <div class="tl-date">Зима 2025–2026</div>
         <p>Зимний вайп. Глобальное обновление дизайна города и подготовка к Новому году.</p>
       </div>
-
       <div class="tl-item">
         <div class="tl-date">Весна — Реконструкция</div>
         <p>К проекту присоединяется краевед <strong>TakuzB0X</strong>. Проведена масштабная реконструкция: построены Больница, Полицейский участок, Парк, ПВП-арена, Паркур.</p>
       </div>
-
       <div class="tl-item">
         <div class="tl-date">Апрель–Май — Конфликт с xXputinXx</div>
         <p>Военный конфликт с разрушением суда и инфраструктуры. Завершился перемирием. Город восстановлен силами команды.</p>
       </div>
-
       <div class="tl-item">
         <div class="tl-date">Лето — Клан Eclipse</div>
         <p>Конфликт из-за оскорблений в адрес проекта. Урегулирован дипломатическим путём.</p>
       </div>
-
       <div class="tl-item">
         <div class="tl-date">Осень — Ребрендинг</div>
         <p>Осеннее оформление города и добавление интерактива. В октябре проект сменил название с <strong>ACM</strong> на <strong>AnCity</strong>.</p>
       </div>
-
       <div class="tl-item">
         <div class="tl-date">Ноябрь</div>
         <p>Построена школа, начата подготовка к зимнему обновлению.</p>
       </div>
-
       <div class="tl-item">
         <div class="tl-date">Декабрь — Наши дни</div>
-        <p>Новогоднее обновление: установлены монументы (Дед Мороз, снеговики), улучшена инфраструктура. Активный рост участников и расширение проекта.</p>
+        <p>Новогоднее обновление: установлены монументы (Дед Мороз, снеговики), улучшена инфраструктура. Активный рост участников.</p>
       </div>
     </div>
   </div>
@@ -272,7 +263,6 @@
     </ul>
   </div>
 
-  <!-- НОВОСТИ -->
   <div class="feed-item show" data-category="news">
     <span class="tag tag-news">Новости</span>
     <h2>📰 Новости</h2>
@@ -285,7 +275,6 @@
     <div id="eventsList"><p class="placeholder">Загрузка...</p></div>
   </div>
 
-  <!-- ЗАЯВКА В ГОРОД -->
   <div class="feed-item show" data-category="apply">
     <span class="tag tag-apply">Заявки</span>
     <h2>🏙 Заявка в город (Авто-приём)</h2>
@@ -298,7 +287,6 @@
     </form>
   </div>
 
-  <!-- ЗАЯВКА НА ПРОФЕССИЮ -->
   <div class="feed-item show" data-category="apply">
     <span class="tag tag-apply">Заявки</span>
     <h2>💼 Заявка на профессию</h2>
@@ -321,7 +309,6 @@
     </form>
   </div>
 
-  <!-- ПАСПОРТ -->
   <div class="feed-item show" data-category="apply">
     <span class="tag tag-apply">Паспорт</span>
     <h2>🪪 Цифровой паспорт</h2>
@@ -339,6 +326,7 @@
 
   let loginAttempts = 0;
 
+  // ===== 1. АНИМАЦИЯ САЛЮТА =====
   function launchFireworks() {
     const container = document.getElementById('confetti-container');
     container.style.display = 'block';
@@ -354,7 +342,4 @@
       confetti.style.setProperty('--tx', tx);
       confetti.style.setProperty('--ty', ty);
       const duration = 1 + Math.random() * 1.5;
-      confetti.style.animation = `firework ${duration}s ease-out forwards`;
-      container.appendChild(confetti);
-      setTimeout(() => confetti.remove(), duration * 1000);
-    }
+      confetti.style.animation = `firework ${duration}s ease-out
