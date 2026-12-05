@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -51,7 +51,7 @@
     100% { transform: translate(var(--tx), var(--ty)) rotate(720deg); opacity: 0; }
   }
 
-  /* ===== ОСТАЛЬНОЕ (ШАПКА И ЛЕНТА) ===== */
+  /* ===== ОСТАЛЬНОЕ ===== */
   header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1.5rem; background: rgba(10, 22, 40, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(180, 220, 255, 0.15); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3); }
   .logo { font-size: 1.8rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; background: linear-gradient(135deg, #8ec5ff, #e0f0ff, #6a9bd4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; filter: drop-shadow(0 0 15px rgba(140, 200, 255, 0.4)); cursor: pointer; }
   
@@ -117,6 +117,14 @@
   .rules-list li::before { content: counter(rule); position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; background: linear-gradient(135deg, #3a6ea5, #2a4d7a); color: #fff; }
   .rules-list b { color: #8ec5ff; }
 
+  /* Стили для нового таймлайна */
+  .timeline { border-left: 2px solid rgba(140,200,255,0.35); padding-left: 1.3rem; margin-top: 0.5rem; }
+  .tl-item { position: relative; margin-bottom: 1.3rem; }
+  .tl-item:last-child { margin-bottom: 0; }
+  .tl-item::before { content: ''; position: absolute; left: -1.72rem; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: #6a9bd4; box-shadow: 0 0 10px rgba(140,200,255,0.6); }
+  .tl-item:last-child::before { background: #8ec5ff; box-shadow: 0 0 14px rgba(140,200,255,0.9); }
+  .tl-date { color: #8ec5ff; font-size: 0.85rem; font-weight: 700; margin-bottom: 0.2rem; }
+
   .passport-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     background: rgba(140, 200, 255, 0.1); border: 1px solid #8ec5ff; color: #8ec5ff;
@@ -139,7 +147,6 @@
 </head>
 <body>
 
-<!-- Анимации фона -->
 <div class="snow-container" id="snowContainer"></div>
 <div class="santa-sleigh">🎅🛷🦌</div>
 <div class="garland" id="garland"></div>
@@ -176,9 +183,54 @@
   <!-- ИНФОРМАЦИЯ -->
   <div class="feed-item show" data-category="info">
     <span class="tag tag-info">Информация</span>
-    <h2>📖 История создания</h2>
-    <p>Когда-то мы начинали с просто дома, а сейчас — это <strong>ОГРОМНЫЙ ПРОЕКТ</strong>! Мы по сегодняшний день развиваемся и делаем обновления для игроков АнСити.</p>
-    <p>Зарождаться всё начало с популярности главных основателей — <strong>VOID NETHER KING</strong> и <strong>komok5000 (KoMoK13579)</strong>, которые просто организовали поселение и превратили это всё в сплочённую и дружную аудиторию.</p>
+    <h2>📖 Хроника AnCity <span style="font-size: 0.8rem; color: #6a8ab0; font-weight: normal;">(ранее ACM)</span></h2>
+    
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">19 июля 2025 — Основание</div>
+        <p>Проект стартовал на 8 порту сервера Anmine. Основатели: <strong>KoMoK13579</strong> и <strong>VOID NETHER KING</strong>. Началось всё с простого магазина, который перерос в масштабный город.</p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date">Первый кризис</div>
+        <p>Блокировка аккаунта Komok5000 за читы (ложное обвинение). Создан новый аккаунт: <strong>KoMoK13579</strong>. Для развития куплены привилегии (расширение региона, сохранения).</p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date">Зима 2025–2026</div>
+        <p>Зимний вайп. Глобальное обновление дизайна города и подготовка к Новому году.</p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date">Весна — Реконструкция</div>
+        <p>К проекту присоединяется краевед <strong>TakuzB0X</strong>. Проведена масштабная реконструкция: построены Больница, Полицейский участок, Парк, ПВП-арена, Паркур.</p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date">Апрель–Май — Конфликт с xXputinXx</div>
+        <p>Военный конфликт с разрушением суда и инфраструктуры. Завершился перемирием. Город восстановлен силами команды.</p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date">Лето — Клан Eclipse</div>
+        <p>Конфликт из-за оскорблений в адрес проекта. Урегулирован дипломатическим путём.</p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date">Осень — Ребрендинг</div>
+        <p>Осеннее оформление города и добавление интерактива. В октябре проект сменил название с <strong>ACM</strong> на <strong>AnCity</strong>.</p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date">Ноябрь</div>
+        <p>Построена школа, начата подготовка к зимнему обновлению.</p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date">Декабрь — Наши дни</div>
+        <p>Новогоднее обновление: установлены монументы (Дед Мороз, снеговики), улучшена инфраструктура. Активный рост участников и расширение проекта.</p>
+      </div>
+    </div>
   </div>
 
   <div class="feed-item show" data-category="info">
@@ -287,198 +339,22 @@
 
   let loginAttempts = 0;
 
-  // ===== 1. АНИМАЦИЯ САЛЮТА =====
   function launchFireworks() {
     const container = document.getElementById('confetti-container');
     container.style.display = 'block';
     const colors = ['#ff4757', '#35c86e', '#8ec5ff', '#ffc888', '#ffffff'];
-    
     for (let i = 0; i < 50; i++) {
       const confetti = document.createElement('div');
       confetti.className = 'confetti';
       confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
       confetti.style.left = '50%';
       confetti.style.top = '50%';
-      
       const tx = (Math.random() - 0.5) * 600 + 'px';
       const ty = (Math.random() - 0.5) * 600 + 'px';
       confetti.style.setProperty('--tx', tx);
       confetti.style.setProperty('--ty', ty);
-      
       const duration = 1 + Math.random() * 1.5;
       confetti.style.animation = `firework ${duration}s ease-out forwards`;
       container.appendChild(confetti);
-      
       setTimeout(() => confetti.remove(), duration * 1000);
     }
-    
-    setTimeout(() => { container.style.display = 'none'; }, 2500);
-  }
-
-  // ===== 2. ГИРЛЯНДА =====
-  function createGarland() {
-    const garland = document.getElementById('garland');
-    const colors = ['#ff4757', '#35c86e', '#8ec5ff', '#ffc888', '#ffffff'];
-    for (let i = 0; i < 20; i++) {
-      const light = document.createElement('div');
-      light.className = 'light';
-      light.style.background = colors[i % colors.length];
-      light.style.color = colors[i % colors.length];
-      garland.appendChild(light);
-    }
-  }
-  createGarland();
-
-  // ===== ЛОГИКА САЙТА =====
-  function toggleAdminPopup(e) {
-    e.stopPropagation();
-    if (localStorage.getItem('ancity_admin_session') === 'true') {
-      window.location.href = 'admin.html';
-      return;
-    }
-    document.getElementById('dropdown').classList.remove('open');
-    document.getElementById('adminPopup').classList.toggle('show');
-  }
-
-  document.addEventListener('click', (e) => { 
-    if (!document.getElementById('adminPopup').contains(e.target) && e.target.id !== 'adminBtn') {
-      document.getElementById('adminPopup').classList.remove('show');
-    }
-  });
-
-  function loginAdmin() {
-    const pass = document.getElementById('adminPass').value.trim(); 
-    if (pass === "AnCity_Winter_2027") {
-      localStorage.setItem('ancity_admin_session', 'true');
-      window.location.href = 'admin.html';
-    } else {
-      loginAttempts++;
-      document.getElementById('adminError').style.display = 'block';
-      if (loginAttempts >= 3) {
-        document.getElementById('adminError').textContent = 'Слишком много попыток. Подождите 10 сек.';
-        document.getElementById('adminPass').disabled = true;
-        setTimeout(() => {
-          document.getElementById('adminPass').disabled = false;
-          loginAttempts = 0;
-          document.getElementById('adminError').style.display = 'none';
-          document.getElementById('adminError').textContent = 'Неверный пароль!';
-        }, 10000);
-      }
-    }
-  }
-
-  function toggleMenu(e) { e.stopPropagation(); document.getElementById('adminPopup').classList.remove('show'); document.getElementById('dropdown').classList.toggle('open'); }
-  document.addEventListener('click', (e) => { if (!document.querySelector('.menu').contains(e.target)) document.getElementById('dropdown').classList.remove('open'); });
-  
-  function filterFeed(category, btn) {
-    document.querySelectorAll('.feed-item').forEach(item => {
-      if (category === 'all' || item.dataset.category === category) item.classList.add('show');
-      else item.classList.remove('show');
-    });
-    document.querySelectorAll('.dropdown button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('dropdown').classList.remove('open');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
-
-  async function submitApp(e, type) {
-    e.preventDefault();
-    
-    if (type === 'city') {
-      const nick = document.getElementById('city-nick').value.trim();
-      const vk = document.getElementById('city-vk').value.trim();
-      const about = document.getElementById('city-about').value.trim();
-      
-      const randomId = 'ANC-' + Math.floor(1000 + Math.random() * 9000);
-      const { error: passError } = await supabaseClient.from('passports').insert([{ citizen_id: randomId, nick: nick, vk: vk, profession: 'Житель' }]);
-
-      if (passError) {
-        alert('Ошибка при создании паспорта: ' + passError.message);
-        return;
-      }
-
-      await supabaseClient.from('applications').insert([{ type: 'city', nick: nick, vk: vk, about: about }]);
-      launchFireworks();
-      
-      setTimeout(() => {
-        alert('Добро пожаловать в AnCity! Ваш паспорт создан.\nВаш ID: ' + randomId + '\n\n(Сделайте скриншот или запишите ID)');
-      }, 500);
-      
-      e.target.reset();
-      
-    } else {
-      const data = {
-        type: 'job',
-        nick: document.getElementById('job-nick').value.trim(),
-        vk: document.getElementById('job-vk').value.trim(),
-        prof: document.getElementById('job-select').value,
-        about: document.getElementById('job-about').value.trim()
-      };
-      
-      const { error } = await supabaseClient.from('applications').insert([data]);
-      if (error) alert('Ошибка отправки: ' + error.message);
-      else { 
-        launchFireworks();
-        setTimeout(() => { alert('Заявка на профессию отправлена! Ожидайте рассмотрения.'); }, 500);
-        e.target.reset(); 
-      }
-    }
-  }
-
-  async function loadNews() {
-    const { data, error } = await supabaseClient.from('posts').select('*').order('created_at', { ascending: false });
-    if (error) return console.error(error);
-    
-    const news = data.filter(p => p.type === 'news');
-    const events = data.filter(p => p.type === 'event');
-    
-    document.getElementById('newsList').innerHTML = news.length ? news.map(n => `
-      <div class="news-item">
-        <div class="news-date">${new Date(n.created_at).toLocaleDateString()}</div>
-        <div><strong>${n.title}</strong><p>${n.text}</p></div>
-      </div>
-    `).join('') : '<p class="placeholder">Новостей пока нет...</p>';
-    
-    document.getElementById('eventsList').innerHTML = events.length ? events.map(e => `
-      <div class="news-item">
-        <div class="news-date">${new Date(e.created_at).toLocaleDateString()}</div>
-        <div><strong>${e.title}</strong><p>${e.text}</p></div>
-      </div>
-    `).join('') : '<p class="placeholder">Ивентов пока нет...</p>';
-  }
-
-  (function createSnow() {
-    const container = document.getElementById('snowContainer');
-    const count = window.innerWidth < 600 ? 25 : 70;
-    for (let i = 0; i < count; i++) {
-      const flake = document.createElement('div');
-      flake.className = 'snowflake';
-      if (Math.random() > 0.5) {
-        const chars = ['❄', '❅', '❆', '✻', '✼'];
-        flake.textContent = chars[Math.floor(Math.random() * chars.length)];
-        flake.style.fontSize = (0.5 + Math.random() * 1.1) + 'rem';
-      } else {
-        flake.classList.add('dot');
-        const size = 2 + Math.random() * 4;
-        flake.style.width = size + 'px'; flake.style.height = size + 'px';
-      }
-      flake.style.left = Math.random() * 100 + 'vw';
-      flake.style.opacity = 0.4 + Math.random() * 0.6;
-      const swayDuration = 3 + Math.random() * 4;
-      flake.style.animationName = 'fall, sway';
-      flake.style.animationDuration = (7 + Math.random() * 10) + 's, ' + swayDuration + 's';
-      flake.style.animationTimingFunction = 'linear, ease-in-out';
-      flake.style.animationIterationCount = 'infinite, infinite';
-      flake.style.animationDelay = (Math.random() * 10) + 's, 0s';
-      container.appendChild(flake);
-    }
-  })();
-
-  window.onload = () => {
-    loadNews();
-    setInterval(loadNews, 10000); 
-  };
-</script>
-</body>
-</html>
