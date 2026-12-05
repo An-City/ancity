@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -51,60 +51,20 @@
     100% { transform: translate(var(--tx), var(--ty)) rotate(720deg); opacity: 0; }
   }
 
-  /* ===== МУЗЫКАЛЬНЫЙ ПЛЕЕР (ПЛАСТИНКА) ===== */
+  /* ===== МУЗЫКАЛЬНЫЙ ПЛЕЕР ===== */
   .music-player {
-    position: fixed;
-    bottom: 20px;
-    left: 20px;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: rgba(14, 28, 48, 0.9);
-    border: 1px solid rgba(180, 220, 255, 0.3);
-    padding: 8px 15px 8px 8px;
-    border-radius: 40px;
-    backdrop-filter: blur(10px);
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    position: fixed; bottom: 20px; left: 20px; z-index: 1000;
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(14, 28, 48, 0.9); border: 1px solid rgba(180, 220, 255, 0.3);
+    padding: 8px 15px 8px 8px; border-radius: 40px; backdrop-filter: blur(10px);
+    cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
   }
-  .music-player:hover {
-    border-color: #8ec5ff;
-    box-shadow: 0 0 20px rgba(140, 200, 255, 0.3);
-  }
-  .vinyl {
-    width: 36px;
-    height: 36px;
-    background: radial-gradient(circle, #333 10%, #111 90%);
-    border-radius: 50%;
-    border: 2px solid #555;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-  }
-  .vinyl::after {
-    content: '';
-    width: 10px;
-    height: 10px;
-    background: #8ec5ff;
-    border-radius: 50%;
-    border: 1px solid #fff;
-  }
-  .music-player.playing .vinyl {
-    animation: spin 2s linear infinite;
-    border-color: #8ec5ff;
-  }
-  @keyframes spin {
-    100% { transform: rotate(360deg); }
-  }
-  .music-text {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #8ec5ff;
-  }
+  .music-player:hover { border-color: #8ec5ff; box-shadow: 0 0 20px rgba(140, 200, 255, 0.3); }
+  .vinyl { width: 36px; height: 36px; background: radial-gradient(circle, #333 10%, #111 90%); border-radius: 50%; border: 2px solid #555; position: relative; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; }
+  .vinyl::after { content: ''; width: 10px; height: 10px; background: #8ec5ff; border-radius: 50%; border: 1px solid #fff; }
+  .music-player.playing .vinyl { animation: spin 2s linear infinite; border-color: #8ec5ff; }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+  .music-text { font-size: 0.8rem; font-weight: 600; color: #8ec5ff; }
 
   /* ===== ОСТАЛЬНОЕ ===== */
   header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1.5rem; background: rgba(10, 22, 40, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(180, 220, 255, 0.15); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3); }
@@ -195,23 +155,20 @@
     .feed-item h2 { font-size: 1.25rem; }
     .admin-login-popup { right: 1rem; width: calc(100vw - 2rem); }
     .santa-sleigh { font-size: 2rem; }
-    .music-player { left: 10px; bottom: 10px; }
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-<!-- Анимации фона -->
 <div class="snow-container" id="snowContainer"></div>
 <div class="santa-sleigh">🎅🛷🦌</div>
 <div class="garland" id="garland"></div>
 <div id="confetti-container"></div>
 
-<!-- Музыкальный плеер -->
+<!-- МУЗЫКА (твой длинный файл) -->
 <audio id="bg-music" loop>
-  <!-- Трек "Pigstep" (Lena Raine). Ссылка на бесплатный хостинг -->
-  <source src="https://cdn.pixabay.com/audio/2022/11/22/audio_b1612d4f78.mp3" type="audio/mpeg">
+  <source src="plastinki_majjnkraft_-_pigstep_78653719.mp3" type="audio/mpeg">
 </audio>
 <div class="music-player" id="music-player" onclick="toggleMusic()">
   <div class="vinyl"></div>
@@ -406,9 +363,17 @@
       musicPlayer.classList.remove('playing');
     } else {
       bgMusic.volume = 0.4;
-      bgMusic.play().catch(e => console.log("Ошибка воспроизведения:", e));
-      musicText.textContent = 'Выключить';
-      musicPlayer.classList.add('playing');
+      const playPromise = bgMusic.play();
+      
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          musicText.textContent = 'Выключить';
+          musicPlayer.classList.add('playing');
+        }).catch(error => {
+          console.log("Ошибка:", error);
+          alert("Не удалось включить музыку. Возможно, браузер блокирует звук или файл не найден по пути: plastinki_majjnkraft_-_pigstep_78653719.mp3");
+        });
+      }
     }
     isMusicPlaying = !isMusicPlaying;
   }
