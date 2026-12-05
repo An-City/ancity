@@ -51,6 +51,61 @@
     100% { transform: translate(var(--tx), var(--ty)) rotate(720deg); opacity: 0; }
   }
 
+  /* ===== МУЗЫКАЛЬНЫЙ ПЛЕЕР (ПЛАСТИНКА) ===== */
+  .music-player {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(14, 28, 48, 0.9);
+    border: 1px solid rgba(180, 220, 255, 0.3);
+    padding: 8px 15px 8px 8px;
+    border-radius: 40px;
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  }
+  .music-player:hover {
+    border-color: #8ec5ff;
+    box-shadow: 0 0 20px rgba(140, 200, 255, 0.3);
+  }
+  .vinyl {
+    width: 36px;
+    height: 36px;
+    background: radial-gradient(circle, #333 10%, #111 90%);
+    border-radius: 50%;
+    border: 2px solid #555;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+  .vinyl::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    background: #8ec5ff;
+    border-radius: 50%;
+    border: 1px solid #fff;
+  }
+  .music-player.playing .vinyl {
+    animation: spin 2s linear infinite;
+    border-color: #8ec5ff;
+  }
+  @keyframes spin {
+    100% { transform: rotate(360deg); }
+  }
+  .music-text {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #8ec5ff;
+  }
+
   /* ===== ОСТАЛЬНОЕ ===== */
   header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1.5rem; background: rgba(10, 22, 40, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(180, 220, 255, 0.15); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3); }
   .logo { font-size: 1.8rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; background: linear-gradient(135deg, #8ec5ff, #e0f0ff, #6a9bd4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; filter: drop-shadow(0 0 15px rgba(140, 200, 255, 0.4)); cursor: pointer; }
@@ -140,16 +195,28 @@
     .feed-item h2 { font-size: 1.25rem; }
     .admin-login-popup { right: 1rem; width: calc(100vw - 2rem); }
     .santa-sleigh { font-size: 2rem; }
+    .music-player { left: 10px; bottom: 10px; }
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
+<!-- Анимации фона -->
 <div class="snow-container" id="snowContainer"></div>
 <div class="santa-sleigh">🎅🛷🦌</div>
 <div class="garland" id="garland"></div>
 <div id="confetti-container"></div>
+
+<!-- Музыкальный плеер -->
+<audio id="bg-music" loop>
+  <!-- Трек "Pigstep" (Lena Raine). Ссылка на бесплатный хостинг -->
+  <source src="https://cdn.pixabay.com/audio/2022/11/22/audio_b1612d4f78.mp3" type="audio/mpeg">
+</audio>
+<div class="music-player" id="music-player" onclick="toggleMusic()">
+  <div class="vinyl"></div>
+  <div class="music-text" id="music-text">Включить</div>
+</div>
 
 <header>
   <div class="logo" onclick="scrollToTop()">AnCity</div>
@@ -326,7 +393,27 @@
 
   let loginAttempts = 0;
 
-  // ===== 1. АНИМАЦИЯ САЛЮТА =====
+  // ===== МУЗЫКА =====
+  const bgMusic = document.getElementById('bg-music');
+  const musicPlayer = document.getElementById('music-player');
+  const musicText = document.getElementById('music-text');
+  let isMusicPlaying = false;
+
+  function toggleMusic() {
+    if (isMusicPlaying) {
+      bgMusic.pause();
+      musicText.textContent = 'Включить';
+      musicPlayer.classList.remove('playing');
+    } else {
+      bgMusic.volume = 0.4;
+      bgMusic.play().catch(e => console.log("Ошибка воспроизведения:", e));
+      musicText.textContent = 'Выключить';
+      musicPlayer.classList.add('playing');
+    }
+    isMusicPlaying = !isMusicPlaying;
+  }
+
+  // ===== САЛЮТ =====
   function launchFireworks() {
     const container = document.getElementById('confetti-container');
     container.style.display = 'block';
@@ -342,4 +429,177 @@
       confetti.style.setProperty('--tx', tx);
       confetti.style.setProperty('--ty', ty);
       const duration = 1 + Math.random() * 1.5;
-      confetti.style.animation = `firework ${duration}s ease-out
+      confetti.style.animation = `firework ${duration}s ease-out forwards`;
+      container.appendChild(confetti);
+      setTimeout(() => confetti.remove(), duration * 1000);
+    }
+    setTimeout(() => { container.style.display = 'none'; }, 2500);
+  }
+
+  // ===== ГИРЛЯНДА =====
+  function createGarland() {
+    const garland = document.getElementById('garland');
+    const colors = ['#ff4757', '#35c86e', '#8ec5ff', '#ffc888', '#ffffff'];
+    for (let i = 0; i < 20; i++) {
+      const light = document.createElement('div');
+      light.className = 'light';
+      light.style.background = colors[i % colors.length];
+      light.style.color = colors[i % colors.length];
+      garland.appendChild(light);
+    }
+  }
+  createGarland();
+
+  // ===== ЛОГИКА САЙТА =====
+  function toggleAdminPopup(e) {
+    e.stopPropagation();
+    if (localStorage.getItem('ancity_admin_session') === 'true') {
+      window.location.href = 'admin.html';
+      return;
+    }
+    document.getElementById('dropdown').classList.remove('open');
+    document.getElementById('adminPopup').classList.toggle('show');
+  }
+
+  document.addEventListener('click', (e) => { 
+    if (!document.getElementById('adminPopup').contains(e.target) && e.target.id !== 'adminBtn') {
+      document.getElementById('adminPopup').classList.remove('show');
+    }
+  });
+
+  function loginAdmin() {
+    const pass = document.getElementById('adminPass').value.trim(); 
+    if (pass === "AnCity_Winter_2027") {
+      localStorage.setItem('ancity_admin_session', 'true');
+      window.location.href = 'admin.html';
+    } else {
+      loginAttempts++;
+      document.getElementById('adminError').style.display = 'block';
+      if (loginAttempts >= 3) {
+        document.getElementById('adminError').textContent = 'Слишком много попыток. Подождите 10 сек.';
+        document.getElementById('adminPass').disabled = true;
+        setTimeout(() => {
+          document.getElementById('adminPass').disabled = false;
+          loginAttempts = 0;
+          document.getElementById('adminError').style.display = 'none';
+          document.getElementById('adminError').textContent = 'Неверный пароль!';
+        }, 10000);
+      }
+    }
+  }
+
+  function toggleMenu(e) { e.stopPropagation(); document.getElementById('adminPopup').classList.remove('show'); document.getElementById('dropdown').classList.toggle('open'); }
+  document.addEventListener('click', (e) => { if (!document.querySelector('.menu').contains(e.target)) document.getElementById('dropdown').classList.remove('open'); });
+  
+  function filterFeed(category, btn) {
+    document.querySelectorAll('.feed-item').forEach(item => {
+      if (category === 'all' || item.dataset.category === category) item.classList.add('show');
+      else item.classList.remove('show');
+    });
+    document.querySelectorAll('.dropdown button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('dropdown').classList.remove('open');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  async function submitApp(e, type) {
+    e.preventDefault();
+    
+    if (type === 'city') {
+      const nick = document.getElementById('city-nick').value.trim();
+      const vk = document.getElementById('city-vk').value.trim();
+      const about = document.getElementById('city-about').value.trim();
+      
+      const randomId = 'ANC-' + Math.floor(1000 + Math.random() * 9000);
+      const { error: passError } = await supabaseClient.from('passports').insert([{ citizen_id: randomId, nick: nick, vk: vk, profession: 'Житель' }]);
+
+      if (passError) {
+        alert('Ошибка при создании паспорта: ' + passError.message);
+        return;
+      }
+
+      await supabaseClient.from('applications').insert([{ type: 'city', nick: nick, vk: vk, about: about }]);
+      launchFireworks();
+      
+      setTimeout(() => {
+        alert('Добро пожаловать в AnCity! Ваш паспорт создан.\nВаш ID: ' + randomId + '\n\n(Сделайте скриншот или запишите ID)');
+      }, 500);
+      
+      e.target.reset();
+      
+    } else {
+      const data = {
+        type: 'job',
+        nick: document.getElementById('job-nick').value.trim(),
+        vk: document.getElementById('job-vk').value.trim(),
+        prof: document.getElementById('job-select').value,
+        about: document.getElementById('job-about').value.trim()
+      };
+      
+      const { error } = await supabaseClient.from('applications').insert([data]);
+      if (error) alert('Ошибка отправки: ' + error.message);
+      else { 
+        launchFireworks();
+        setTimeout(() => { alert('Заявка на профессию отправлена! Ожидайте рассмотрения.'); }, 500);
+        e.target.reset(); 
+      }
+    }
+  }
+
+  async function loadNews() {
+    const { data, error } = await supabaseClient.from('posts').select('*').order('created_at', { ascending: false });
+    if (error) return console.error(error);
+    
+    const news = data.filter(p => p.type === 'news');
+    const events = data.filter(p => p.type === 'event');
+    
+    document.getElementById('newsList').innerHTML = news.length ? news.map(n => `
+      <div class="news-item">
+        <div class="news-date">${new Date(n.created_at).toLocaleDateString()}</div>
+        <div><strong>${n.title}</strong><p>${n.text}</p></div>
+      </div>
+    `).join('') : '<p class="placeholder">Новостей пока нет...</p>';
+    
+    document.getElementById('eventsList').innerHTML = events.length ? events.map(e => `
+      <div class="news-item">
+        <div class="news-date">${new Date(e.created_at).toLocaleDateString()}</div>
+        <div><strong>${e.title}</strong><p>${e.text}</p></div>
+      </div>
+    `).join('') : '<p class="placeholder">Ивентов пока нет...</p>';
+  }
+
+  (function createSnow() {
+    const container = document.getElementById('snowContainer');
+    const count = window.innerWidth < 600 ? 25 : 70;
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      if (Math.random() > 0.5) {
+        const chars = ['❄', '❅', '❆', '✻', '✼'];
+        flake.textContent = chars[Math.floor(Math.random() * chars.length)];
+        flake.style.fontSize = (0.5 + Math.random() * 1.1) + 'rem';
+      } else {
+        flake.classList.add('dot');
+        const size = 2 + Math.random() * 4;
+        flake.style.width = size + 'px'; flake.style.height = size + 'px';
+      }
+      flake.style.left = Math.random() * 100 + 'vw';
+      flake.style.opacity = 0.4 + Math.random() * 0.6;
+      const swayDuration = 3 + Math.random() * 4;
+      flake.style.animationName = 'fall, sway';
+      flake.style.animationDuration = (7 + Math.random() * 10) + 's, ' + swayDuration + 's';
+      flake.style.animationTimingFunction = 'linear, ease-in-out';
+      flake.style.animationIterationCount = 'infinite, infinite';
+      flake.style.animationDelay = (Math.random() * 10) + 's, 0s';
+      container.appendChild(flake);
+    }
+  })();
+
+  window.onload = () => {
+    loadNews();
+    setInterval(loadNews, 10000); 
+  };
+</script>
+</body>
+</html>
